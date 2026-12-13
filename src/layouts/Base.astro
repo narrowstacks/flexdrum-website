@@ -1,0 +1,214 @@
+---
+import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import { REPO_URL } from '../lib/github-release';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const site = Astro.site;
+const abs = (path: string) => (site ? new URL(path, site).href : path);
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101113" />
+    {site && <link rel="canonical" href={abs(path)} />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs('/og.png')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@500;600&display=swap"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap top__inner">
+        <a class="top__brand" href="/" aria-label="Flexdrum home">
+          <img src="/icon.svg" alt="" width="30" height="30" />
+          <span>Flexdrum</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/#scan">Scanning</a></li>
+            <li><a href="/#develop">Develop</a></li>
+            <li><a href="/#scanners">Scanners</a></li>
+            <li><a href="/changelog" aria-current={path.startsWith('/changelog') ? 'page' : undefined}>Changelog</a></li>
+            <li><a href={REPO_URL}>GitHub</a></li>
+            <li><a class="top__get" href="/#download">Download</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot__inner">
+          <p class="foot__brand">
+            <img src="/icon.svg" alt="" width="24" height="24" />
+            Flexdrum, open software for Flextight scanners.
+          </p>
+          <ul>
+            <li><a href="/changelog">Changelog</a></li>
+            <li><a href="/privacy">Privacy</a></li>
+            <li><a href={`${REPO_URL}/releases`}>All releases</a></li>
+            <li><a href={`${REPO_URL}/issues`}>Report a problem</a></li>
+            <li><a href={REPO_URL}>Source on GitHub</a></li>
+            <li><a href={`${REPO_URL}/blob/main/LICENSE`}>License (GPL-3.0)</a></li>
+          </ul>
+        </div>
+        <p class="foot__tm">
+          Hasselblad, Imacon, Flextight and FlexColor are trademarks of their owners. Flexdrum is an independent
+          project, not made by, affiliated with or endorsed by Hasselblad. The names only say which scanners and files
+          it works with.
+        </p>
+      </div>
+    </footer>
+    <!-- Vercel Web Analytics, here rather than in <head>: it renders a custom element, which
+         would make the parser close <head> early. -->
+    <Analytics />
+    <script>
+      import '../scripts/trackDownloads';
+      import '../scripts/rules';
+    </script>
+  </body>
+</html>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(16 17 19 / 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .top__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+  }
+
+  .top__brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .top__brand img {
+    transform: scale(1.2);
+  }
+
+  nav ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2.2vw, 26px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.97rem;
+  }
+
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .top__get {
+    font-weight: 600;
+    background: var(--amber);
+    color: var(--amber-ink) !important;
+    padding: 6px 14px;
+    border-radius: 7px;
+  }
+
+  @media (max-width: 760px) {
+    nav li:not(:last-child):not(:nth-child(4)) {
+      display: none;
+    }
+  }
+
+  .foot {
+    border-top: 1px solid var(--line);
+    padding: 36px 0 48px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .foot__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 32px;
+    align-items: center;
+  }
+
+  .foot__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .foot ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .foot a {
+    color: var(--muted);
+  }
+
+  .foot a:hover {
+    color: var(--ink);
+  }
+
+  .foot__tm {
+    margin: 28px 0 0;
+    font-size: 0.82rem;
+    color: #7f828a;
+    max-width: 60rem;
+  }
+</style>

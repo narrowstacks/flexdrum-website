@@ -1,0 +1,613 @@
+---
+import Base from '../layouts/Base.astro';
+import AppMock from '../components/AppMock.astro';
+import DownloadBlock from '../components/DownloadBlock.astro';
+import DevelopPlayground from '../components/DevelopPlayground.astro';
+import { getReleaseData } from '../lib/releases';
+import { INSTALL_PS1_URL, INSTALL_SH_URL, REPO_URL } from '../lib/github-release';
+import { inline } from '../lib/markdown';
+
+const { latest } = await getReleaseData();
+const highlights = (latest?.notes ?? '')
+  .split('\n')
+  .filter((l) => /^\s*[-*]\s+/.test(l))
+  .map((l) => l.replace(/^\s*[-*]\s+/, ''))
+  .slice(0, 4);
+
+const scanFeatures = [
+  { title: 'Preview, then batch', text: 'Preview a holder, draw one crop or many, and send them all to a job queue. Rows fill in on screen as they arrive. The queue keeps a log, retries a failed frame, and tells you when it is done.' },
+  { title: 'Knows the holder', text: 'Flexdrum reads the code strip on the holder, finds the frames on the preview and straightens them. Custom holders get their own profile. 35 mm DX edge codes are read too.' },
+  { title: 'Real resolution', text: 'Resolutions come from the scanner\'s true optical steps, with the zoom lens moved to fit the crop when you want every pixel the optics can give.' },
+  { title: 'Focus you can check', text: 'An autofocus sweep before final scans, a focus check, and a detail view that scans a small area at final resolution, right in place.' },
+];
+
+const fileFeatures = [
+  { title: '3F, two ways', text: 'FlexColor-compatible 3F files that FlexColor 4.8 still opens, or Flexdrum 3F: the full 14-bit scan, lossless, with BigTIFF past 4 GiB.' },
+  { title: 'Every export you need', text: 'TIFF, JPEG, PNG, WebP, AVIF and linear DNG, in sRGB, Adobe RGB, ProPhoto, P3 or gray. Each file is checked on disk after it is written.' },
+  { title: 'Presets and names', text: 'Save export presets, name files from templates, and write roll and frame details to EXIF, XMP and IPTC.' },
+  { title: 'Finder and Quick Look', text: 'On the Mac, Finder shows thumbnails for 3F files and the space bar previews them, FlexColor\'s files included.' },
+];
+
+const scanners = [
+  { model: '848', state: 'Tested', note: 'Scans over FireWire on Windows, Linux and older Macs, and over the network everywhere.' },
+  { model: '343', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
+  { model: '646', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
+  { model: '949', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
+  { model: 'X1', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
+  { model: 'X5', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
+];
+---
+
+<Base
+  title="Flexdrum: open software for Flextight scanners"
+  description="A modern replacement for FlexColor. Scan with your Hasselblad or Imacon Flextight on a current Mac, Windows or Linux computer, over FireWire or over the network."
+>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow">For Hasselblad and Imacon Flextight scanners</p>
+        <h1 id="hero-title" class="hero__title">Your Flextight, on a current&nbsp;computer.</h1>
+        <p class="lede">
+          Flexdrum is open software that replaces FlexColor. It runs natively on today's Macs, Windows and Linux,
+          reads and writes 3F files, and can drive a scanner that sits on another machine across the room.
+        </p>
+        <DownloadBlock latest={latest} from="Hero" id="download" />
+      </div>
+      <AppMock />
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Getting started -->
+  <section class="section section--deep" id="start" aria-labelledby="start-title">
+    <div class="wrap">
+      <p class="eyebrow">Getting started</p>
+      <h2 id="start-title">Three steps to a scan</h2>
+      <ol class="steps" role="list">
+        <li>
+          <span class="steps__n" aria-hidden="true">01</span>
+          <h3>Install Flexdrum</h3>
+          <p>Get the DMG for macOS, the installer for Windows, or the AppImage or <code>.deb</code> for Linux. On a Mac you can also <code>brew install --cask narrowstacks/flexdrum/flexdrum</code>.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">02</span>
+          <h3>Add the firmware</h3>
+          <p>The scanner loads its firmware from the computer each time it starts. Flexdrum can't include it, because Hasselblad owns it. Point the setup guide at your FlexColor download, and Flexdrum checks it and keeps a copy.</p>
+        </li>
+        <li>
+          <span class="steps__n" aria-hidden="true">03</span>
+          <h3>Connect and scan</h3>
+          <p>Plug the scanner in over FireWire, or pair with a scanner host on your network. No scanner nearby? The built-in 848 simulator lets you try every part of the app.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Scanning -->
+  <section class="section" id="scan" aria-labelledby="scan-title">
+    <div class="wrap">
+      <p class="eyebrow">Scanning</p>
+      <h2 id="scan-title">All of the scanner, none of the waiting around</h2>
+      <p class="lede">Everything FlexColor did at the scanner, plus a queue that keeps working while you get on with the next roll.</p>
+      <div class="cards">
+        {scanFeatures.map((f) => (
+          <article class="card">
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Network -->
+  <section class="section section--deep" id="network" aria-labelledby="network-title">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Network scanning</p>
+        <h2 id="network-title">The scanner stays put. You don't have&nbsp;to.</h2>
+        <p>
+          FireWire is getting hard to find. So keep the scanner on the old machine it already works with, and run
+          <code>flexctl serve</code> there. Flexdrum on your new computer finds it on the local network, and you pair
+          the two with a short code.
+        </p>
+        <p>
+          The scanner host runs on Intel Macs back to macOS 10.13 High Sierra, on Windows and on Linux. The link is
+          encrypted, scans are saved on your computer, and if the network drops mid-scan the host keeps the scan
+          until you reconnect.
+        </p>
+      </div>
+      <div class="net" aria-label="Diagram: the Flextight connects to an older computer over FireWire, and that computer connects to Flexdrum on a new computer over the local network">
+        <div class="net__node">
+          <span class="net__label">Flextight 848</span>
+          <span class="net__sub">The scanner</span>
+        </div>
+        <div class="net__link"><span>FireWire</span></div>
+        <div class="net__node">
+          <span class="net__label">Old iMac, macOS 10.13</span>
+          <code>flexctl serve --lan --pair</code>
+        </div>
+        <div class="net__link net__link--wifi"><span>Local network, paired by code</span></div>
+        <div class="net__node net__node--app">
+          <span class="net__label">Flexdrum</span>
+          <span class="net__sub">Your current Mac, PC or Linux machine</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Develop -->
+  <section class="section" id="develop" aria-labelledby="develop-title">
+    <div class="wrap">
+      <p class="eyebrow">Film conversion</p>
+      <h2 id="develop-title">From negative to picture</h2>
+      <p class="lede">
+        Color negative, B&amp;W negative, slides and B&amp;W positive. Flexdrum has FlexColor's own classic engine,
+        so your FlexColor presets load and previews match, and two newer engines that read the film base from the
+        rebate and fit one setting to a whole roll.
+      </p>
+
+      <div class="try">
+        <h3>Try the levels</h3>
+        <p>A tiny version of the Develop tools, running right here. Drag across the picture to compare.</p>
+        <DevelopPlayground />
+      </div>
+
+      <div class="two">
+        <div>
+          <h3>Edit</h3>
+          <p>
+            Crops with aspect presets, rotation and mirroring, levels, curves for each channel, black, white and gray
+            pickers, unsharp mask, and dust and scratch removal with a mask you can edit. Copy settings across a roll,
+            and undo any of it.
+          </p>
+        </div>
+        <div>
+          <h3>Check</h3>
+          <p>
+            Zoom to full resolution, compare before and after, watch the histogram, show clipped shadows and
+            highlights, and read values with the densitometer. B&amp;W film exports as true single-channel gray.
+          </p>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="/img/app-develop.webp" width="1600" height="1000" loading="lazy" alt="The Flexdrum window with a B&W negative converted to a positive, the Develop tab open with film type, conversion engine and adjustments" />
+        <figcaption>The Develop tab: film type, conversion engine and adjustments, with the histogram above.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Files and library -->
+  <section class="section section--deep" id="files" aria-labelledby="files-title">
+    <div class="wrap">
+      <p class="eyebrow">Files and library</p>
+      <h2 id="files-title">Your archive, in good hands</h2>
+      <div class="cards">
+        {fileFeatures.map((f) => (
+          <article class="card">
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </article>
+        ))}
+      </div>
+      <div class="split split--top">
+        <div>
+          <h3>A library that notices</h3>
+          <p>
+            Rolls and scans live in a library with search, filters, ratings, edit history, snapshots and virtual
+            copies. It finds files you moved by their content, checks them for damage over time, and reports a
+            roll's exposure frame by frame.
+          </p>
+          <p>
+            Make contact sheets as PDF or JPEG, export a develop as a 3D LUT, and reopen any export with the
+            setting that made it.
+          </p>
+        </div>
+        <figure class="shot shot--tight">
+          <img src="/img/app-export.webp" width="1600" height="1000" loading="lazy" alt="The Export sheet with saved presets in a sidebar and settings for format, color space, size and sharpening" />
+          <figcaption>Export with saved presets.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Scanners -->
+  <section class="section" id="scanners" aria-labelledby="scanners-title">
+    <div class="wrap">
+      <p class="eyebrow">Supported scanners</p>
+      <h2 id="scanners-title">Which Flextight?</h2>
+      <p class="lede">
+        The 848 is the first target and the only one tested so far. The driver already knows the other models, and
+        they need time on real hardware. If you have one and want to help, <a href={`${REPO_URL}/issues`}>open an issue</a>.
+      </p>
+      <ul class="models" role="list">
+        {scanners.map((s) => (
+          <li class={s.state === 'Tested' ? 'is-tested' : ''}>
+            <span class="models__name">Flextight {s.model}</span>
+            <span class={`chip ${s.state === 'Tested' ? 'chip--ok' : ''}`}>{s.state}</span>
+            <span class="models__note">{s.note}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="note">
+        On macOS 26 and later, a scanner on the Mac's own FireWire port goes through Apple's ASFireWire driver. That
+        path has not run on a scanner yet, so use network scanning there for now. Flexdrum never writes to the
+        scanner's flash memory.
+      </p>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Command line -->
+  <section class="section section--deep" id="cli" aria-labelledby="cli-title">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Command line and code</p>
+        <h2 id="cli-title">Script it</h2>
+        <p>
+          <code>flexctl</code> scans, converts and inspects files, analyzes scans and manages rolls and the library,
+          with JSON output for your own tools. It is also the scanner host.
+        </p>
+        <p>
+          The scanner driver is a Rust crate with a stable API and Python bindings that hand you scans as numpy
+          arrays, from a local scanner or through a host. See the <a href={`${REPO_URL}/blob/main/docs/cli.md`}>flexctl
+          guide</a> and the <a href={`${REPO_URL}/blob/main/docs/cli-examples.md`}>scripting examples</a>.
+        </p>
+      </div>
+      <pre class="term" aria-label="Terminal commands that install flexctl and make a scan"><code><span class="term__c"># macOS and Linux</span>
+<span class="term__p">$</span> curl -fsSL {INSTALL_SH_URL} | sh
+<span class="term__c"># Windows PowerShell</span>
+<span class="term__p">&gt;</span> irm {INSTALL_PS1_URL} | iex
+
+<span class="term__p">$</span> flexctl scan --frame 24x36 --dpi 6300 -o roll-12-03.fff
+<span class="term__p">$</span> flexctl convert roll-12-03.fff --film bw --tiff roll-12-03.tif
+<span class="term__p">$</span> flexctl serve --lan --pair</code></pre>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Open source -->
+  <section class="section" id="source" aria-labelledby="source-title">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">Open source</p>
+        <h2 id="source-title">Yours to keep</h2>
+        <p>
+          Flexdrum is open source. The app is GPL-3.0, and the scanner driver, network client and 3F file crates are
+          MIT, so other tools can use them too. A great scanner should not depend on old software that no longer runs.
+        </p>
+        <p>
+          It is written in Rust with the GPUI toolkit. Build it with <code>cargo</code>, and try it with no hardware at
+          all through the simulator.
+        </p>
+      </div>
+      <pre class="term" aria-label="Terminal commands to build Flexdrum and run it with the simulator"><code><span class="term__p">$</span> git clone https://github.com/narrowstacks/flexdrum.git
+<span class="term__p">$</span> cd flexdrum
+<span class="term__p">$</span> cargo run -p flexdrum -- --simulator</code></pre>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- Closing download -->
+  <section class="section section--deep closer" aria-labelledby="closer-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="closer-title">Get your scanner going again</h2>
+        <DownloadBlock latest={latest} from="Footer" />
+      </div>
+      {latest && highlights.length > 0 && (
+        <div class="news">
+          <p class="eyebrow">New in {latest.version}</p>
+          <ul>
+            {highlights.map((h) => <li set:html={inline(h)} />)}
+          </ul>
+          <a href="/changelog">Full release notes</a>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(44px, 7vw, 88px) 0 clamp(56px, 7vw, 96px);
+    background:
+      radial-gradient(ellipse 50% 60% at 80% 40%, rgb(242 180 80 / 0.1), transparent 70%),
+      var(--ground);
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(36px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .hero__title {
+    font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    margin-bottom: 0.4em;
+  }
+
+  .hero .lede {
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 940px) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 40px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+
+  .steps li {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .steps__n {
+    display: block;
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--amber);
+    margin-bottom: 14px;
+  }
+
+  .steps p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 40px;
+  }
+
+  .card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+    transition: border-color 0.15s ease;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 0;
+    width: 36px;
+    height: 3px;
+    background: var(--amber);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .card:hover {
+    border-color: #4a4d55;
+  }
+
+  .card p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+
+  .split--top {
+    margin-top: 56px;
+    align-items: start;
+  }
+
+  .split p:not(.eyebrow) {
+    color: var(--muted);
+  }
+
+  @media (max-width: 860px) {
+    .split {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+    margin: 56px 0 40px;
+  }
+
+  .two p {
+    color: var(--muted);
+  }
+
+  .try {
+    margin-top: 40px;
+  }
+
+  .try > p {
+    color: var(--muted);
+  }
+
+  .shot {
+    margin: 48px 0 0;
+  }
+
+  .shot--tight {
+    margin: 0;
+  }
+
+  .shot img {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 40px 100px -50px rgb(0 0 0 / 0.9);
+  }
+
+  .shot figcaption {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* Network diagram */
+  .net {
+    display: grid;
+    justify-items: center;
+  }
+
+  .net__node {
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    text-align: center;
+    width: min(100%, 360px);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  .net__node--app {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 4px rgb(242 180 80 / 0.12);
+  }
+
+  .net__label {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+
+  .net__sub {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .net__link {
+    position: relative;
+    height: 64px;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .net__link--wifi {
+    background: repeating-linear-gradient(var(--amber) 0 6px, transparent 6px 12px);
+    background-size: 2px 12px;
+    animation: flow 0.9s linear infinite;
+  }
+
+  @keyframes flow {
+    to {
+      background-position: 0 12px;
+    }
+  }
+
+  .net__link span {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  /* Scanner list */
+  .models {
+    list-style: none;
+    padding: 0;
+    margin: 36px 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 12px;
+  }
+
+  .models li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  .models li.is-tested {
+    border-color: rgb(126 211 166 / 0.45);
+  }
+
+  .models__name {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.15rem;
+  }
+
+  .models__note {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 50rem;
+    border-left: 3px solid var(--amber);
+    padding-left: 14px;
+  }
+
+  .closer h2 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+  }
+
+  .news {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .news ul {
+    padding-left: 20px;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,197 @@
+---
+// The download area: one big button for the visitor's own system (picked in the browser) and
+// the other systems below it. Before the first release, it says so and links to GitHub.
+import { LATEST_URL, RELEASES_URL, formatMB, type PlatformKey, type Release } from '../lib/github-release';
+
+interface Props {
+  latest: Release | null;
+  id?: string;
+  /** Where on the page the block is, sent with its download events. */
+  from: string;
+}
+
+const { latest, id, from } = Astro.props;
+const d = latest?.downloads ?? {};
+
+interface Option {
+  key: PlatformKey;
+  os: 'mac' | 'windows' | 'linux';
+  label: string;
+  detail: string;
+}
+
+const options: Option[] = [
+  { key: 'macos', os: 'mac', label: 'macOS', detail: 'Universal DMG' },
+  { key: 'windows-x64', os: 'windows', label: 'Windows x64', detail: 'Installer' },
+  { key: 'windows-arm64', os: 'windows', label: 'Windows ARM64', detail: 'Installer' },
+  { key: 'linux-x86_64-appimage', os: 'linux', label: 'Linux x86_64', detail: 'AppImage' },
+  { key: 'linux-amd64-deb', os: 'linux', label: 'Linux x86_64', detail: '.deb' },
+  { key: 'linux-aarch64-appimage', os: 'linux', label: 'Linux aarch64', detail: 'AppImage' },
+  { key: 'linux-arm64-deb', os: 'linux', label: 'Linux aarch64', detail: '.deb' },
+];
+
+const primary = { mac: 'macos', windows: 'windows-x64', linux: 'linux-x86_64-appimage' } as const;
+const osName = { mac: 'macOS', windows: 'Windows', linux: 'Linux' } as const;
+const available = options.filter((o) => d[o.key]);
+---
+
+<div class="dl" id={id} data-dl>
+  {latest && available.length > 0 ? (
+    <>
+      {(['mac', 'windows', 'linux'] as const).map((os, i) => {
+        const file = d[primary[os]];
+        return (
+          file && (
+            <a
+              class="dl__btn"
+              href={file.url}
+              data-os={os}
+              hidden={i !== 0}
+              data-track="Download"
+              data-track-from={from}
+              data-track-version={latest.version}
+            >
+              <svg class="dl__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+              </svg>
+              <span>
+                <span class="dl__label">Download for {osName[os]}</span>
+                <span class="dl__meta">Version {latest.version}{formatMB(file.bytes) ? ` · ${formatMB(file.bytes)}` : ''}</span>
+              </span>
+            </a>
+          )
+        );
+      })}
+      <details class="dl__more">
+        <summary>Other systems and files</summary>
+        <ul role="list">
+          {available.map((o) => (
+            <li>
+              <a href={d[o.key]!.url} data-track="Download" data-track-from={`${from} list`} data-track-version={latest.version}>
+                {o.label} <span>{o.detail}{formatMB(d[o.key]!.bytes) ? `, ${formatMB(d[o.key]!.bytes)}` : ''}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  ) : (
+    <>
+      <a class="dl__btn dl__btn--soon" href={RELEASES_URL} data-track="Releases" data-track-from={from}>
+        <svg class="dl__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" />
+        </svg>
+        <span>
+          <span class="dl__label">First release coming soon</span>
+          <span class="dl__meta">Downloads go up on GitHub Releases</span>
+        </span>
+      </a>
+    </>
+  )}
+  <p class="dl__req">
+    macOS 11 or later (Apple silicon and Intel) · Windows 10 and 11 (x64 and ARM64) · Linux (x86_64 and aarch64).
+    Free and open source. The app updates itself.
+    <br /><a href="/changelog">What's new</a> · <a href={latest ? LATEST_URL : RELEASES_URL}>All files on GitHub</a>
+  </p>
+</div>
+
+<script>
+  // Show the button for the visitor's own system. Without a match, macOS stays first.
+  const ua = navigator.userAgent;
+  const os = /Windows/i.test(ua) ? 'windows' : /Linux|X11/i.test(ua) && !/Android/i.test(ua) ? 'linux' : 'mac';
+  document.querySelectorAll<HTMLElement>('[data-dl]').forEach((block) => {
+    const buttons = block.querySelectorAll<HTMLElement>('.dl__btn[data-os]');
+    const mine = block.querySelector<HTMLElement>(`.dl__btn[data-os="${os}"]`);
+    if (!mine) return;
+    buttons.forEach((b) => (b.hidden = b !== mine));
+  });
+</script>
+
+<style>
+  .dl {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+
+  .dl__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--amber);
+    color: var(--amber-ink);
+    text-decoration: none;
+    padding: 14px 26px 14px 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1) inset, 0 18px 40px -18px rgb(242 180 80 / 0.7);
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+
+  .dl__btn[hidden] {
+    display: none;
+  }
+
+  .dl__btn:hover {
+    color: var(--amber-ink);
+    background: #f7c46c;
+    transform: translateY(-2px);
+  }
+
+  .dl__btn--soon {
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line) inset;
+  }
+
+  .dl__btn--soon:hover {
+    background: #2f3137;
+    color: var(--ink);
+  }
+
+  .dl__btn--soon .dl__icon {
+    color: var(--amber);
+  }
+
+  .dl__label {
+    display: block;
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .dl__meta {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  .dl__more summary {
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .dl__more ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+
+  .dl__more a span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .dl__req {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    max-width: 36rem;
+  }
+</style>

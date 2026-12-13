@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { REPO_URL } from '../lib/github-release';
+---
+
+<Base title="Privacy: Flexdrum" description="What the Flexdrum website and app collect: anonymous visit counts and download clicks on the website, and nothing in the app.">
+  <section class="section privacy">
+    <div class="wrap privacy__wrap">
+      <p class="eyebrow">Privacy</p>
+      <h1>What we collect</h1>
+      <p class="lede">Very little. Here is all of it.</p>
+
+      <h2>This website</h2>
+      <p>
+        The site uses <a href="https://vercel.com/docs/analytics/privacy-policy">Vercel Web Analytics</a> to count
+        visitors, and to count clicks on the download buttons. That's the only tracking on the site.
+      </p>
+      <ul>
+        <li>
+          Vercel records which pages are viewed, the referring site, and your country, browser, operating system and
+          device type.
+        </li>
+        <li>It doesn't use cookies, and it doesn't follow you to other sites.</li>
+        <li>
+          Visitors aren't identified. Vercel groups requests into a visit with a hash that's thrown away every day,
+          so we can't tell who you are or link one day's visit to the next.
+        </li>
+        <li>A download click is counted as an event, with where it was on the page and the version.</li>
+      </ul>
+      <p>
+        Fonts load from Google Fonts, and the downloads come from GitHub, so those services see the request your
+        browser makes to them, as with any website.
+      </p>
+
+      <h2>The app</h2>
+      <p>
+        Flexdrum collects nothing. It has no analytics, no accounts and no crash reporting. Your scans, library and
+        settings stay on your computer. It checks GitHub for a newer version, which only downloads the list of
+        releases. When you scan over the network, the scanner host and the app talk to each other on your network
+        only.
+      </p>
+
+      <h2>Questions</h2>
+      <p>
+        Open an <a href={`${REPO_URL}/issues`}>issue on GitHub</a>. Flexdrum is open source, so you can also
+        <a href={REPO_URL}>check what the app does</a> for yourself.
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .privacy__wrap {
+    max-width: 44rem;
+  }
+
+  .privacy h1 {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 800;
+  }
+
+  .privacy h2 {
+    font-size: 1.6rem;
+    margin-top: 2em;
+  }
+
+  .privacy ul {
+    padding-left: 1.2em;
+    margin: 0 0 1em;
+  }
+
+  .privacy li {
+    margin-bottom: 0.5em;
+  }
+
+  .privacy p,
+  .privacy li {
+    color: var(--muted);
+  }
+</style>

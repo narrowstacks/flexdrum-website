@@ -1,0 +1,7 @@
+[install]
+# Isolated (pnpm-style) node_modules: packages resolve only their declared deps.
+linker = "isolated"
+globalStore = true
+hoist = false
+# Soak gate: refuse versions published less than 7 days ago.
+minimumReleaseAge = 604800

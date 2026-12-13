@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Out of frame: Flexdrum" description="This page is not here.">
+  <section class="section lost">
+    <div class="wrap">
+      <div class="lost__frame brackets" aria-hidden="true">
+        <span>404</span>
+      </div>
+      <h1>Out of frame</h1>
+      <p class="lede">We looked across the whole holder and found no page here. Try the <a href="/">home page</a> or the <a href="/changelog">changelog</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost__frame {
+    display: grid;
+    place-items: center;
+    width: min(360px, 100%);
+    aspect-ratio: 3 / 2;
+    margin: 0 0 40px 12px;
+    background: var(--panel);
+    --b: 26px;
+    --bw: 3px;
+  }
+
+  .lost__frame span {
+    font-family: var(--mono);
+    font-size: 3rem;
+    font-weight: 600;
+    color: var(--amber);
+  }
+
+  .lost h1 {
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 800;
+  }
+</style>
