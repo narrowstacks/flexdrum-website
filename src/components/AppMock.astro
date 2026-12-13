@@ -1,0 +1,344 @@
+---
+// The hero's picture: a drawing of the Flexdrum window mid-scan, made of HTML so it stays sharp.
+// The photo fills in band by band behind an amber scan line, the way scans arrive in the app,
+// and the readouts on the right count along with it. Static under prefers-reduced-motion.
+---
+
+<figure class="mock" aria-label="The Flexdrum window during a scan: the picture fills in from top to bottom while the side panel shows the scan settings and progress">
+  <div class="mock__bar" aria-hidden="true">
+    <span class="mock__dots"><i></i><i></i><i></i></span>
+    <span class="mock__title">Flexdrum</span>
+    <span class="mock__tabs"><b>Scan</b><span>Library</span></span>
+    <span class="mock__export">Export</span>
+  </div>
+  <div class="mock__body" aria-hidden="true">
+    <div class="mock__viewer">
+      <div class="mock__frame brackets">
+        <img src="/img/point-reyes.webp" width="387" height="566" alt="" class="mock__ghost" />
+        <div class="mock__live" data-scan>
+          <img src="/img/point-reyes.webp" width="387" height="566" alt="" />
+        </div>
+        <div class="mock__line" data-scanline></div>
+      </div>
+    </div>
+    <div class="mock__side">
+      <div class="mock__seg"><b>Scan</b><span>Develop</span><span>Info</span></div>
+      <dl class="mock__rows">
+        <div><dt>Holder</dt><dd>35 mm (auto)</dd></div>
+        <div><dt>Film</dt><dd>B&amp;W negative</dd></div>
+        <div><dt>Resolution</dt><dd>6300 dpi</dd></div>
+        <div><dt>Focus</dt><dd>Autofocus</dd></div>
+      </dl>
+      <p class="mock__stat">6300 dpi · 5953 x 8858 px<br />3F 16-bit · 301 MB</p>
+      <div class="mock__progress">
+        <div class="mock__progress-head"><span>Frame 3 of 6</span><span data-pct>0%</span></div>
+        <div class="mock__track"><div class="mock__fill" data-fill></div></div>
+      </div>
+      <ul class="mock__queue" role="list">
+        <li class="is-done"><i></i>Frame 1 · Saved</li>
+        <li class="is-done"><i></i>Frame 2 · Saved</li>
+        <li class="is-now"><i></i>Frame 3 · Scanning</li>
+        <li><i></i>Frame 4 · Waiting</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mock__status" aria-hidden="true">
+    <span><i class="mock__led"></i>Flextight 848 · FireWire</span>
+    <span>Batch 6 · Queue 3</span>
+  </div>
+</figure>
+
+<script>
+  const live = document.querySelector<HTMLElement>('[data-scan]');
+  const line = document.querySelector<HTMLElement>('[data-scanline]');
+  const pct = document.querySelector<HTMLElement>('[data-pct]');
+  const fill = document.querySelector<HTMLElement>('[data-fill]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function show(p: number) {
+    const v = Math.max(0, Math.min(1, p));
+    live?.style.setProperty('--p', String(v));
+    line?.style.setProperty('--p', String(v));
+    if (pct) pct.textContent = `${Math.round(v * 100)}%`;
+    fill?.style.setProperty('width', `${v * 100}%`);
+  }
+
+  if (still || !live) {
+    show(0.62);
+  } else {
+    // One pass takes 9 s, then the frame holds for 3 s and starts again.
+    const scan = 9000;
+    const hold = 3000;
+    let start = performance.now();
+    let visible = true;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(live);
+    const tick = (now: number) => {
+      if (visible) {
+        const t = (now - start) % (scan + hold);
+        show(t / scan);
+      } else {
+        start = now - (start ? 0 : 0);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>
+
+<style>
+  .mock {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #141518;
+    box-shadow:
+      0 0 0 6px #1a1b1f,
+      0 50px 120px -50px rgb(242 180 80 / 0.4);
+    font-family: var(--body);
+    font-size: 13px;
+    line-height: 1.4;
+    user-select: none;
+  }
+
+  .mock__bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 14px;
+    border-bottom: 1px solid #26282d;
+    color: var(--muted);
+  }
+
+  .mock__dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mock__dots i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #3a3c42;
+  }
+
+  .mock__title {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .mock__tabs {
+    display: flex;
+    gap: 14px;
+  }
+
+  .mock__tabs b {
+    color: var(--ink);
+    box-shadow: 0 2px 0 var(--amber);
+  }
+
+  .mock__export {
+    margin-left: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 9px;
+  }
+
+  .mock__body {
+    display: grid;
+    grid-template-columns: 1fr 210px;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .mock__viewer {
+    display: grid;
+    place-items: center;
+    background: #0e0e10;
+    border: 1px solid #24262b;
+    border-radius: 8px;
+    padding: 34px 20px;
+    min-height: 360px;
+  }
+
+  .mock__frame {
+    position: relative;
+    width: min(250px, 100%);
+    aspect-ratio: 387 / 566;
+    --b: 16px;
+  }
+
+  .mock__frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Ahead of the line, a dim placeholder of the preview. */
+  .mock__ghost {
+    filter: invert(1) brightness(0.32) contrast(0.8);
+    opacity: 0.5;
+  }
+
+  .mock__live {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 calc((1 - var(--p, 0)) * 100%) 0);
+  }
+
+  .mock__line {
+    position: absolute;
+    left: -10px;
+    right: -10px;
+    top: calc(var(--p, 0) * 100%);
+    height: 2px;
+    background: var(--amber);
+    box-shadow:
+      0 0 12px 2px rgb(242 180 80 / 0.7),
+      0 -18px 24px -8px rgb(242 180 80 / 0.25);
+  }
+
+  .mock__side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #1a1b1f;
+    border: 1px solid #26282d;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--muted);
+  }
+
+  .mock__seg {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #2c2e33;
+    padding-bottom: 6px;
+  }
+
+  .mock__seg b {
+    color: var(--ink);
+    box-shadow: 0 7px 0 -5px var(--amber);
+  }
+
+  .mock__rows {
+    margin: 0;
+    display: grid;
+    gap: 5px;
+  }
+
+  .mock__rows div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    background: #24262b;
+    border-radius: 5px;
+    padding: 4px 8px;
+  }
+
+  .mock__rows dt {
+    color: var(--muted);
+  }
+
+  .mock__rows dd {
+    margin: 0;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .mock__stat {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink);
+  }
+
+  .mock__progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  .mock__progress-head [data-pct] {
+    font-family: var(--mono);
+    color: var(--amber);
+  }
+
+  .mock__track {
+    height: 6px;
+    background: #2a2c31;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .mock__fill {
+    height: 100%;
+    width: 0;
+    background: var(--amber);
+  }
+
+  .mock__queue {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .mock__queue li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mock__queue i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #44464c;
+  }
+
+  .mock__queue .is-done i {
+    background: var(--ok);
+  }
+
+  .mock__queue .is-now {
+    color: var(--ink);
+  }
+
+  .mock__queue .is-now i {
+    background: var(--amber);
+    box-shadow: 0 0 0 3px rgb(242 180 80 / 0.25);
+  }
+
+  .mock__status {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 14px 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .mock__led {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    margin-right: 7px;
+  }
+
+  @media (max-width: 560px) {
+    .mock__body {
+      grid-template-columns: 1fr;
+    }
+    .mock__queue,
+    .mock__rows {
+      display: none;
+    }
+  }
+</style>

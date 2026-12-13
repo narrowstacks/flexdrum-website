@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import { getReleaseData } from '../lib/releases';
+import { RELEASES_URL } from '../lib/github-release';
+import { renderMarkdown } from '../lib/markdown';
+
+const { releases, live } = await getReleaseData();
+
+function longDate(iso: string | null) {
+  if (!iso) return null;
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+}
+---
+
+<Base title="Changelog: Flexdrum" description="What changed in each release of Flexdrum, open software for Hasselblad and Imacon Flextight scanners.">
+  <section class="section cl">
+    <div class="wrap cl__wrap">
+      <p class="eyebrow">Changelog</p>
+      <h1>What's new</h1>
+      <p class="lede">
+        Every release of Flexdrum, newest first. The app checks for updates itself.
+      </p>
+
+      {releases.length === 0 ? (
+        <p class="cl__empty">
+          No releases yet. They will be listed here and on <a href={RELEASES_URL}>GitHub</a>.
+        </p>
+      ) : (
+        <ol class="cl__list" role="list">
+          {releases.map((r, i) => (
+            <li class="cl__entry" id={`v${r.version}`}>
+              <div class="cl__head">
+                <h2>
+                  <a href={`#v${r.version}`}>{r.version}</a>
+                </h2>
+                {i === 0 && live && <span class="chip chip--amber">Latest</span>}
+                {r.date && <time datetime={r.date}>{longDate(r.date)}</time>}
+              </div>
+              <div class="cl__notes" set:html={renderMarkdown(r.notes)} />
+              <p class="cl__links">
+                {r.downloads.macos && (
+                  <a href={r.downloads.macos.url} data-track="Download" data-track-from="Changelog" data-track-version={r.version}>
+                    macOS DMG
+                  </a>
+                )}
+                <a href={r.url}>All files on GitHub</a>
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
+      {!live && (
+        <p class="cl__stale">
+          Couldn't reach GitHub when this page was built, so these notes may be behind. See
+          <a href={RELEASES_URL}>all releases on GitHub</a> for the latest.
+        </p>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cl h1 {
+    font-size: clamp(2.6rem, 7vw, 4.4rem);
+    font-weight: 800;
+  }
+
+  .cl__wrap {
+    max-width: 820px;
+  }
+
+  .cl__list {
+    list-style: none;
+    padding: 0;
+    margin: 48px 0 0;
+  }
+
+  .cl__entry {
+    position: relative;
+    padding: 0 0 48px 28px;
+    border-left: 1px solid var(--line);
+  }
+
+  .cl__entry::before {
+    content: '';
+    position: absolute;
+    left: -10px;
+    top: 14px;
+    width: 19px;
+    height: 2px;
+    background: var(--amber);
+    box-shadow: 0 0 10px rgb(242 180 80 / 0.7);
+  }
+
+  .cl__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+    margin-bottom: 12px;
+  }
+
+  .cl__head h2 {
+    font-size: 2rem;
+    margin: 0;
+  }
+
+  .cl__head h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  time {
+    color: var(--muted);
+  }
+
+  .cl__notes {
+    color: #d5d5d1;
+  }
+
+  .cl__notes :global(ul) {
+    padding-left: 20px;
+  }
+
+  .cl__notes :global(li) {
+    margin-bottom: 8px;
+  }
+
+  .cl__notes :global(h3) {
+    font-size: 1.1rem;
+    margin-top: 1.4em;
+    color: var(--amber);
+  }
+
+  .cl__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .cl__empty,
+  .cl__stale {
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 32px;
+  }
+</style>

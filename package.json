@@ -1,0 +1,19 @@
+{
+  "name": "flexdrum-website",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "bun test src scripts"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.6.1",
+    "astro": "^7.4.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4"
+  }
+}
