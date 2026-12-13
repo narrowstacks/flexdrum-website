@@ -22,10 +22,19 @@ const scanFeatures = [
 ];
 
 const fileFeatures = [
-  { title: '3F files', text: 'Two kinds: FlexColor-compatible, which FlexColor 4.8 can open, and Flexdrum 3F, which keeps the full 14-bit scan losslessly and uses BigTIFF past 4 GiB.' },
+  { title: 'Flexdrum 3F', text: 'Besides FlexColor-compatible 3F, Flexdrum has its own 3F flavor: the full 14-bit scan, lossless, with Flexdrum\'s metadata and BigTIFF past 4 GiB.' },
   { title: 'Exports', text: 'TIFF, JPEG, PNG, WebP, AVIF and linear DNG, in sRGB, Adobe RGB, ProPhoto, P3 or gray. Flexdrum reads each file back after writing it.' },
   { title: 'Presets and names', text: 'Export presets, file names from templates, and roll and frame details written to EXIF, XMP and IPTC.' },
   { title: 'Finder and Quick Look', text: 'On macOS, Finder shows thumbnails of 3F files and Quick Look previews them. This works for FlexColor\'s 3F files too.' },
+];
+
+const BREW_CMD = 'brew install --cask narrowstacks/flexdrum/flexdrum';
+
+const compat = [
+  { dir: 'In', title: 'Opens FlexColor 3F files', text: 'Mac and Windows 3F files from FlexColor open with their crops and settings, and look the way FlexColor showed them.' },
+  { dir: 'In', title: 'Loads FlexColor presets', text: 'Flexdrum has FlexColor\'s classic conversion engine, so every FlexColor preset loads. Import your setups once and keep using them.' },
+  { dir: 'Out', title: 'Writes 3F that FlexColor opens', text: 'Save in the FlexColor-compatible 3F flavor and FlexColor 4.8 still opens the file.' },
+  { dir: 'Mac', title: 'Thumbnails in Finder', text: 'Quick Look and Finder thumbnails work for FlexColor\'s 3F files as well as Flexdrum\'s.' },
 ];
 
 const scanners = [
@@ -49,8 +58,9 @@ const scanners = [
         <h1 id="hero-title" class="hero__title">Flexdrum</h1>
         <p class="hero__tag">Open software for Hasselblad and Imacon Flextight scanners.</p>
         <p class="lede">
-          A replacement for FlexColor that runs on current macOS, Windows and Linux. It scans over FireWire or over
-          the network, reads and writes 3F files, and exports to the usual image formats.
+          A replacement for FlexColor that runs on current macOS, Windows and Linux. It opens FlexColor's 3F files,
+          loads its presets and writes 3F files that FlexColor can still open. It scans over FireWire or over the
+          network.
         </p>
         <DownloadBlock latest={latest} from="Hero" id="download" />
       </div>
@@ -68,7 +78,7 @@ const scanners = [
         <li>
           <span class="steps__n" aria-hidden="true">01</span>
           <h3>Install Flexdrum</h3>
-          <p>Get the DMG for macOS, the installer for Windows, or the AppImage or <code>.deb</code> for Linux. On a Mac you can also <code>brew install --cask narrowstacks/flexdrum/flexdrum</code>.</p>
+          <p>Get the DMG for macOS, the installer for Windows, or the AppImage or <code>.deb</code> for Linux. On a Mac you can use Homebrew instead (below).</p>
         </li>
         <li>
           <span class="steps__n" aria-hidden="true">02</span>
@@ -81,6 +91,44 @@ const scanners = [
           <p>Connect the scanner over FireWire, or pair with a scanner host on your network. Without a scanner, you can use the built-in 848 simulator.</p>
         </li>
       </ol>
+
+      <div class="install">
+        <div>
+          <h3>Install with Homebrew</h3>
+          <p>
+            On macOS, Homebrew installs the app from Flexdrum's own tap. The app updates itself after that, or
+            <code>brew upgrade</code> does it.
+          </p>
+        </div>
+        <div class="term term--copy">
+          <pre aria-label="Terminal command to install Flexdrum with Homebrew"><code><span class="term__p">$</span> {BREW_CMD}</code></pre>
+          <button type="button" class="copy" data-copy={BREW_CMD}>Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule" aria-hidden="true"></div>
+
+  <!-- FlexColor -->
+  <section class="section" id="flexcolor" aria-labelledby="flexcolor-title">
+    <div class="wrap">
+      <h2 id="flexcolor-title">Works with your FlexColor files</h2>
+      <p class="lede">
+        If you have years of FlexColor scans, you keep using them. Flexdrum reads what FlexColor wrote, and it can
+        write files that FlexColor still opens.
+      </p>
+      <ul class="compat" role="list">
+        {compat.map((c) => (
+          <li>
+            <span class="compat__dir" aria-hidden="true">{c.dir}</span>
+            <div>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -91,6 +139,24 @@ const scanners = [
     <div class="wrap">
       <h2 id="scan-title">Scanning</h2>
       <p class="lede">Preview, crop and scan, with a queue for batches.</p>
+      <div class="batch">
+        <div>
+          <h3>Batch scans to 3F</h3>
+          <p>
+            Mark every frame on a holder, or let Flexdrum find them, and scan them all to raw 3F files in one
+            unattended run. Each crop can have its own film type and conversion. Decide the look later, and export
+            the whole roll in a batch. FlexColor never made this easy.
+          </p>
+        </div>
+        <ol class="batch__jobs" role="list" aria-label="Example batch">
+          <li><span>roll-12_01.fff</span><span class="chip chip--ok">Saved</span></li>
+          <li><span>roll-12_02.fff</span><span class="chip chip--ok">Saved</span></li>
+          <li><span>roll-12_03.fff</span><span class="chip chip--amber">Scanning</span></li>
+          <li><span>roll-12_04.fff</span><span class="chip">Waiting</span></li>
+          <li><span>roll-12_05.fff</span><span class="chip">Waiting</span></li>
+          <li><span>roll-12_06.fff</span><span class="chip">Waiting</span></li>
+        </ol>
+      </div>
       <div class="cards">
         {scanFeatures.map((f) => (
           <article class="card">
@@ -110,7 +176,8 @@ const scanners = [
       <div>
         <h2 id="network-title">Network scanning</h2>
         <p>
-          New computers rarely have FireWire. You can leave the scanner on an older computer that does and run
+          Modern computers don't have FireWire, and macOS 26 removed Apple's FireWire drivers. You can leave the
+          scanner on an older computer that has FireWire and run
           <code>flexctl serve</code> there. Flexdrum finds the host on the local network, and you pair the two with an
           8-digit code.
         </p>
@@ -199,7 +266,7 @@ const scanners = [
         <div>
           <h3>Library</h3>
           <p>
-            Rolls and scans are kept in a SQLite library with search, filters, ratings, edit history, snapshots and
+            Rolls and scans are kept in a library with search, filters, ratings, edit history, snapshots and
             virtual copies. It finds moved files by content hash, re-checks files for damage, and reports a roll's
             exposure frame by frame.
           </p>
@@ -236,7 +303,7 @@ const scanners = [
         ))}
       </ul>
       <p class="note">
-        On macOS 26 and later, a scanner on the Mac's own FireWire port goes through Apple's ASFireWire driver. That
+        On macOS 26 and later, a scanner on the Mac's own FireWire port goes through the ASFireWire driver. That
         path is not tested on a scanner yet; network scanning works. Flexdrum never writes to the scanner's flash
         memory.
       </p>
@@ -315,7 +382,166 @@ const scanners = [
   </section>
 </Base>
 
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy ?? '');
+        b.textContent = 'Copied';
+        setTimeout(() => (b.textContent = 'Copy'), 1500);
+      } catch {
+        b.textContent = 'Select and copy';
+      }
+    }),
+  );
+</script>
+
 <style>
+  .install {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(20px, 4vw, 48px);
+    align-items: center;
+    margin-top: 40px;
+  }
+
+  .install p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .term--copy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px 14px 20px;
+  }
+
+  .term--copy pre {
+    margin: 0;
+    flex: 1;
+    overflow-x: auto;
+    font: inherit;
+  }
+
+  .copy {
+    flex: none;
+    font: inherit;
+    font-family: var(--body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: var(--raised);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 12px;
+    cursor: pointer;
+  }
+
+  .copy:hover {
+    border-color: var(--amber);
+  }
+
+  @media (max-width: 860px) {
+    .install {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .compat {
+    list-style: none;
+    padding: 0;
+    margin: 40px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 760px) {
+    .compat {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .compat li {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+  }
+
+  .compat__dir {
+    flex: none;
+    width: 44px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--amber-ink);
+    background: var(--amber);
+    border-radius: 6px;
+    padding: 3px 0;
+  }
+
+  .compat h3 {
+    margin-bottom: 0.35em;
+  }
+
+  .compat p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .batch {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: center;
+    margin-top: 40px;
+    background: var(--panel);
+    border: 1px solid rgb(242 180 80 / 0.45);
+    border-radius: 14px;
+    padding: clamp(20px, 3vw, 32px);
+  }
+
+  .batch h3 {
+    font-size: 1.6rem;
+  }
+
+  .batch p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .batch__jobs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+
+  .batch__jobs li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--raised);
+    border-radius: 7px;
+    padding: 7px 12px;
+  }
+
+  @media (max-width: 760px) {
+    .batch {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .hero {
     position: relative;
     overflow: hidden;
