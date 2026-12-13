@@ -78,7 +78,7 @@ const scanners = [
         <li>
           <span class="steps__n" aria-hidden="true">01</span>
           <h3>Install Flexdrum</h3>
-          <p>Get the DMG for macOS, the installer for Windows, or the AppImage or <code>.deb</code> for Linux. On a Mac you can use Homebrew instead (below).</p>
+          <p>Get the DMG for macOS, the installer for Windows, or the AppImage or <code>.deb</code> for Linux. On macOS and Linux you can use Homebrew instead (below).</p>
         </li>
         <li>
           <span class="steps__n" aria-hidden="true">02</span>
@@ -96,8 +96,13 @@ const scanners = [
         <div>
           <h3>Install with Homebrew</h3>
           <p>
-            On macOS, Homebrew installs the app from Flexdrum's own tap. The app updates itself after that, or
-            <code>brew upgrade</code> does it.
+            Homebrew installs the app from Flexdrum's own tap, on macOS and on Linux. On a Mac the app updates itself
+            after that, or <code>brew upgrade</code> does it.
+          </p>
+          <p>
+            On Linux, Homebrew 6.0 or later installs the AppImage and the <code>flexctl</code> command line tool, and
+            <code>brew upgrade</code> updates them. To scan over FireWire, also install the udev rule that Homebrew
+            shows after the install.
           </p>
         </div>
         <div class="term term--copy">
