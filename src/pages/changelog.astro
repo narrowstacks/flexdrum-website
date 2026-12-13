@@ -18,13 +18,12 @@ function longDate(iso: string | null) {
       <p class="eyebrow">Changelog</p>
       <h1>What's new</h1>
       <p class="lede">
-        Every release of Flexdrum, newest first. The app checks for updates on its own, so you'll get these without
-        coming back here.
+        Every release of Flexdrum, newest first. The app checks for updates itself.
       </p>
 
       {releases.length === 0 ? (
         <p class="cl__empty">
-          No releases yet. The first one, 0.1.0, is on its way. Follow along on <a href={RELEASES_URL}>GitHub</a>.
+          No releases yet. They will be listed here and on <a href={RELEASES_URL}>GitHub</a>.
         </p>
       ) : (
         <ol class="cl__list" role="list">

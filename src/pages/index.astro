@@ -15,42 +15,42 @@ const highlights = (latest?.notes ?? '')
   .slice(0, 4);
 
 const scanFeatures = [
-  { title: 'Preview, then batch', text: 'Preview a holder, draw one crop or many, and send them all to a job queue. Rows fill in on screen as they arrive. The queue keeps a log, retries a failed frame, and tells you when it is done.' },
-  { title: 'Knows the holder', text: 'Flexdrum reads the code strip on the holder, finds the frames on the preview and straightens them. Custom holders get their own profile. 35 mm DX edge codes are read too.' },
-  { title: 'Real resolution', text: 'Resolutions come from the scanner\'s true optical steps, with the zoom lens moved to fit the crop when you want every pixel the optics can give.' },
-  { title: 'Focus you can check', text: 'An autofocus sweep before final scans, a focus check, and a detail view that scans a small area at final resolution, right in place.' },
+  { title: 'Batch queue', text: 'Preview a holder, draw one or more crops, and add them to the queue. The image fills in on screen as rows arrive. The queue keeps a log, can retry a failed frame, and sends a notification when it finishes.' },
+  { title: 'Holders and frames', text: 'Flexdrum reads the holder\'s code strip, finds the frames on the preview and deskews them. You can add profiles for custom holders. It also reads DX edge codes on 35 mm film.' },
+  { title: 'Resolution', text: 'The resolution choices are the scanner\'s optical steps. Optionally, the zoom lens moves to fit the crop, for the full optical resolution of that area.' },
+  { title: 'Focus', text: 'Autofocus before final scans (off by default), a focus check, and a detail view that scans a small area at final resolution.' },
 ];
 
 const fileFeatures = [
-  { title: '3F, two ways', text: 'FlexColor-compatible 3F files that FlexColor 4.8 still opens, or Flexdrum 3F: the full 14-bit scan, lossless, with BigTIFF past 4 GiB.' },
-  { title: 'Every export you need', text: 'TIFF, JPEG, PNG, WebP, AVIF and linear DNG, in sRGB, Adobe RGB, ProPhoto, P3 or gray. Each file is checked on disk after it is written.' },
-  { title: 'Presets and names', text: 'Save export presets, name files from templates, and write roll and frame details to EXIF, XMP and IPTC.' },
-  { title: 'Finder and Quick Look', text: 'On the Mac, Finder shows thumbnails for 3F files and the space bar previews them, FlexColor\'s files included.' },
+  { title: '3F files', text: 'Two kinds: FlexColor-compatible, which FlexColor 4.8 can open, and Flexdrum 3F, which keeps the full 14-bit scan losslessly and uses BigTIFF past 4 GiB.' },
+  { title: 'Exports', text: 'TIFF, JPEG, PNG, WebP, AVIF and linear DNG, in sRGB, Adobe RGB, ProPhoto, P3 or gray. Flexdrum reads each file back after writing it.' },
+  { title: 'Presets and names', text: 'Export presets, file names from templates, and roll and frame details written to EXIF, XMP and IPTC.' },
+  { title: 'Finder and Quick Look', text: 'On macOS, Finder shows thumbnails of 3F files and Quick Look previews them. This works for FlexColor\'s 3F files too.' },
 ];
 
 const scanners = [
-  { model: '848', state: 'Tested', note: 'Scans over FireWire on Windows, Linux and older Macs, and over the network everywhere.' },
-  { model: '343', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
-  { model: '646', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
-  { model: '949', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
-  { model: 'X1', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
-  { model: 'X5', state: 'Recognized', note: 'Detected by the driver. Not run on hardware yet.' },
+  { model: '848', state: 'Tested', note: 'Scans over FireWire on Windows, Linux and a Big Sur era iMac, and over the network.' },
+  { model: '343', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
+  { model: '646', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
+  { model: '949', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
+  { model: 'X1', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
+  { model: 'X5', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
 ];
 ---
 
 <Base
   title="Flexdrum: open software for Flextight scanners"
-  description="A modern replacement for FlexColor. Scan with your Hasselblad or Imacon Flextight on a current Mac, Windows or Linux computer, over FireWire or over the network."
+  description="A replacement for FlexColor that runs on current macOS, Windows and Linux. It scans with Hasselblad and Imacon Flextight scanners over FireWire or over the network."
 >
   <!-- Hero -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero__inner">
       <div class="hero__copy">
-        <p class="eyebrow">For Hasselblad and Imacon Flextight scanners</p>
-        <h1 id="hero-title" class="hero__title">Your Flextight, on a current&nbsp;computer.</h1>
+        <h1 id="hero-title" class="hero__title">Flexdrum</h1>
+        <p class="hero__tag">Open software for Hasselblad and Imacon Flextight scanners.</p>
         <p class="lede">
-          Flexdrum is open software that replaces FlexColor. It runs natively on today's Macs, Windows and Linux,
-          reads and writes 3F files, and can drive a scanner that sits on another machine across the room.
+          A replacement for FlexColor that runs on current macOS, Windows and Linux. It scans over FireWire or over
+          the network, reads and writes 3F files, and exports to the usual image formats.
         </p>
         <DownloadBlock latest={latest} from="Hero" id="download" />
       </div>
@@ -63,8 +63,7 @@ const scanners = [
   <!-- Getting started -->
   <section class="section section--deep" id="start" aria-labelledby="start-title">
     <div class="wrap">
-      <p class="eyebrow">Getting started</p>
-      <h2 id="start-title">Three steps to a scan</h2>
+      <h2 id="start-title">Getting started</h2>
       <ol class="steps" role="list">
         <li>
           <span class="steps__n" aria-hidden="true">01</span>
@@ -74,12 +73,12 @@ const scanners = [
         <li>
           <span class="steps__n" aria-hidden="true">02</span>
           <h3>Add the firmware</h3>
-          <p>The scanner loads its firmware from the computer each time it starts. Flexdrum can't include it, because Hasselblad owns it. Point the setup guide at your FlexColor download, and Flexdrum checks it and keeps a copy.</p>
+          <p>The scanner loads firmware from the computer each time it powers on. Flexdrum does not include it, because Hasselblad owns it. The setup guide asks for your FlexColor download, checks the firmware and keeps a copy.</p>
         </li>
         <li>
           <span class="steps__n" aria-hidden="true">03</span>
           <h3>Connect and scan</h3>
-          <p>Plug the scanner in over FireWire, or pair with a scanner host on your network. No scanner nearby? The built-in 848 simulator lets you try every part of the app.</p>
+          <p>Connect the scanner over FireWire, or pair with a scanner host on your network. Without a scanner, you can use the built-in 848 simulator.</p>
         </li>
       </ol>
     </div>
@@ -90,9 +89,8 @@ const scanners = [
   <!-- Scanning -->
   <section class="section" id="scan" aria-labelledby="scan-title">
     <div class="wrap">
-      <p class="eyebrow">Scanning</p>
-      <h2 id="scan-title">All of the scanner, none of the waiting around</h2>
-      <p class="lede">Everything FlexColor did at the scanner, plus a queue that keeps working while you get on with the next roll.</p>
+      <h2 id="scan-title">Scanning</h2>
+      <p class="lede">Preview, crop and scan, with a queue for batches.</p>
       <div class="cards">
         {scanFeatures.map((f) => (
           <article class="card">
@@ -110,17 +108,16 @@ const scanners = [
   <section class="section section--deep" id="network" aria-labelledby="network-title">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Network scanning</p>
-        <h2 id="network-title">The scanner stays put. You don't have&nbsp;to.</h2>
+        <h2 id="network-title">Network scanning</h2>
         <p>
-          FireWire is getting hard to find. So keep the scanner on the old machine it already works with, and run
-          <code>flexctl serve</code> there. Flexdrum on your new computer finds it on the local network, and you pair
-          the two with a short code.
+          New computers rarely have FireWire. You can leave the scanner on an older computer that does and run
+          <code>flexctl serve</code> there. Flexdrum finds the host on the local network, and you pair the two with an
+          8-digit code.
         </p>
         <p>
-          The scanner host runs on Intel Macs back to macOS 10.13 High Sierra, on Windows and on Linux. The link is
-          encrypted, scans are saved on your computer, and if the network drops mid-scan the host keeps the scan
-          until you reconnect.
+          The host runs on Intel Macs back to macOS 10.13, on Windows and on Linux. The connection is encrypted, and
+          scans are saved on the computer that runs Flexdrum. If the network drops during a scan, the host keeps the
+          scan for up to 12 hours until the app reconnects.
         </p>
       </div>
       <div class="net" aria-label="Diagram: the Flextight connects to an older computer over FireWire, and that computer connects to Flexdrum on a new computer over the local network">
@@ -147,34 +144,33 @@ const scanners = [
   <!-- Develop -->
   <section class="section" id="develop" aria-labelledby="develop-title">
     <div class="wrap">
-      <p class="eyebrow">Film conversion</p>
-      <h2 id="develop-title">From negative to picture</h2>
+      <h2 id="develop-title">Film conversion</h2>
       <p class="lede">
-        Color negative, B&amp;W negative, slides and B&amp;W positive. Flexdrum has FlexColor's own classic engine,
-        so your FlexColor presets load and previews match, and two newer engines that read the film base from the
-        rebate and fit one setting to a whole roll.
+        Flexdrum converts color negatives, B&amp;W negatives, slides and B&amp;W positives. It has FlexColor's classic
+        engine, so FlexColor presets load and previews match. Two newer engines, Print and Flat, read the film base
+        from the rebate and can fit one setting to a whole roll.
       </p>
 
       <div class="try">
-        <h3>Try the levels</h3>
-        <p>A tiny version of the Develop tools, running right here. Drag across the picture to compare.</p>
+        <h3>Levels demo</h3>
+        <p>A small version of the levels controls, running in your browser on an 8-bit image. Drag across the picture to move the split.</p>
         <DevelopPlayground />
       </div>
 
       <div class="two">
         <div>
-          <h3>Edit</h3>
+          <h3>Editing</h3>
           <p>
-            Crops with aspect presets, rotation and mirroring, levels, curves for each channel, black, white and gray
-            pickers, unsharp mask, and dust and scratch removal with a mask you can edit. Copy settings across a roll,
-            and undo any of it.
+            Crops with aspect presets, rotation and mirroring, levels, per-channel curves, black, white and gray
+            pickers, unsharp mask, and dust and scratch removal with an editable mask. Settings can be copied across a
+            roll, and every change can be undone.
           </p>
         </div>
         <div>
-          <h3>Check</h3>
+          <h3>Viewing</h3>
           <p>
-            Zoom to full resolution, compare before and after, watch the histogram, show clipped shadows and
-            highlights, and read values with the densitometer. B&amp;W film exports as true single-channel gray.
+            Full-resolution zoom, a before and after split, histograms, clipping overlays and a densitometer.
+            B&amp;W film exports as single-channel gray.
           </p>
         </div>
       </div>
@@ -190,8 +186,7 @@ const scanners = [
   <!-- Files and library -->
   <section class="section section--deep" id="files" aria-labelledby="files-title">
     <div class="wrap">
-      <p class="eyebrow">Files and library</p>
-      <h2 id="files-title">Your archive, in good hands</h2>
+      <h2 id="files-title">Files and library</h2>
       <div class="cards">
         {fileFeatures.map((f) => (
           <article class="card">
@@ -202,15 +197,15 @@ const scanners = [
       </div>
       <div class="split split--top">
         <div>
-          <h3>A library that notices</h3>
+          <h3>Library</h3>
           <p>
-            Rolls and scans live in a library with search, filters, ratings, edit history, snapshots and virtual
-            copies. It finds files you moved by their content, checks them for damage over time, and reports a
-            roll's exposure frame by frame.
+            Rolls and scans are kept in a SQLite library with search, filters, ratings, edit history, snapshots and
+            virtual copies. It finds moved files by content hash, re-checks files for damage, and reports a roll's
+            exposure frame by frame.
           </p>
           <p>
-            Make contact sheets as PDF or JPEG, export a develop as a 3D LUT, and reopen any export with the
-            setting that made it.
+            It can also make contact sheets as PDF or JPEG, export a develop as a 3D LUT, and reopen an export with
+            the setting that made it.
           </p>
         </div>
         <figure class="shot shot--tight">
@@ -226,11 +221,10 @@ const scanners = [
   <!-- Scanners -->
   <section class="section" id="scanners" aria-labelledby="scanners-title">
     <div class="wrap">
-      <p class="eyebrow">Supported scanners</p>
-      <h2 id="scanners-title">Which Flextight?</h2>
+      <h2 id="scanners-title">Supported scanners</h2>
       <p class="lede">
-        The 848 is the first target and the only one tested so far. The driver already knows the other models, and
-        they need time on real hardware. If you have one and want to help, <a href={`${REPO_URL}/issues`}>open an issue</a>.
+        The 848 is the only model tested so far. The driver recognizes the others, but they still need testing on real
+        hardware, and some may need different firmware. If you have one and can help, <a href={`${REPO_URL}/issues`}>open an issue</a>.
       </p>
       <ul class="models" role="list">
         {scanners.map((s) => (
@@ -243,8 +237,8 @@ const scanners = [
       </ul>
       <p class="note">
         On macOS 26 and later, a scanner on the Mac's own FireWire port goes through Apple's ASFireWire driver. That
-        path has not run on a scanner yet, so use network scanning there for now. Flexdrum never writes to the
-        scanner's flash memory.
+        path is not tested on a scanner yet; network scanning works. Flexdrum never writes to the scanner's flash
+        memory.
       </p>
     </div>
   </section>
@@ -255,15 +249,14 @@ const scanners = [
   <section class="section section--deep" id="cli" aria-labelledby="cli-title">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Command line and code</p>
-        <h2 id="cli-title">Script it</h2>
+        <h2 id="cli-title">Command line</h2>
         <p>
-          <code>flexctl</code> scans, converts and inspects files, analyzes scans and manages rolls and the library,
-          with JSON output for your own tools. It is also the scanner host.
+          <code>flexctl</code> scans, converts and inspects files, analyzes scans, and manages rolls and the library.
+          Most commands can print JSON. It is also the scanner host.
         </p>
         <p>
-          The scanner driver is a Rust crate with a stable API and Python bindings that hand you scans as numpy
-          arrays, from a local scanner or through a host. See the <a href={`${REPO_URL}/blob/main/docs/cli.md`}>flexctl
+          Other programs can drive a scanner through the <code>flextight</code> Rust crate or its Python bindings,
+          which return scans as numpy arrays, locally or through a host. See the <a href={`${REPO_URL}/blob/main/docs/cli.md`}>flexctl
           guide</a> and the <a href={`${REPO_URL}/blob/main/docs/cli-examples.md`}>scripting examples</a>.
         </p>
       </div>
@@ -284,15 +277,14 @@ const scanners = [
   <section class="section" id="source" aria-labelledby="source-title">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Open source</p>
-        <h2 id="source-title">Yours to keep</h2>
+        <h2 id="source-title">Source code</h2>
         <p>
-          Flexdrum is open source. The app is GPL-3.0, and the scanner driver, network client and 3F file crates are
-          MIT, so other tools can use them too. A great scanner should not depend on old software that no longer runs.
+          The app is GPL-3.0. The scanner driver, its transports, the network client and the 3F file crates are MIT,
+          so other tools can use them.
         </p>
         <p>
-          It is written in Rust with the GPUI toolkit. Build it with <code>cargo</code>, and try it with no hardware at
-          all through the simulator.
+          Flexdrum is written in Rust with the GPUI toolkit. You can build it with <code>cargo</code> and run it
+          against the simulator with no hardware.
         </p>
       </div>
       <pre class="term" aria-label="Terminal commands to build Flexdrum and run it with the simulator"><code><span class="term__p">$</span> git clone https://github.com/narrowstacks/flexdrum.git
@@ -307,12 +299,12 @@ const scanners = [
   <section class="section section--deep closer" aria-labelledby="closer-title">
     <div class="wrap split">
       <div>
-        <h2 id="closer-title">Get your scanner going again</h2>
+        <h2 id="closer-title">Download</h2>
         <DownloadBlock latest={latest} from="Footer" />
       </div>
       {latest && highlights.length > 0 && (
         <div class="news">
-          <p class="eyebrow">New in {latest.version}</p>
+          <p class="news__head">New in {latest.version}</p>
           <ul>
             {highlights.map((h) => <li set:html={inline(h)} />)}
           </ul>
@@ -346,6 +338,16 @@ const scanners = [
     line-height: 0.98;
     letter-spacing: -0.035em;
     margin-bottom: 0.4em;
+  }
+
+  .hero__tag {
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.8em;
+    max-width: 24ch;
   }
 
   .hero .lede {
@@ -604,6 +606,10 @@ const scanners = [
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 24px;
+  }
+
+  .news__head {
+    font-weight: 600;
   }
 
   .news ul {

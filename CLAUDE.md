@@ -11,7 +11,7 @@ The version, file sizes and changelog come from the app's GitHub releases at bui
 Release files carry the version in their names (`Flexdrum-<v>-macos.dmg`,
 `Flexdrum-<v>-windows-<arch>-setup.exe`, `Flexdrum-<v>-linux-<arch>.AppImage`,
 `flexdrum_<v>_<arch>.deb`), so download buttons link to the files of the newest release the build
-saw, and a new release needs a rebuild. Before the first release they say "coming soon" and link
+saw, and a new release needs a rebuild. Before the first release they say "Not released yet" and link
 to the releases page. `install.sh` and `install.ps1` keep fixed names, so their
 `releases/latest/download/` links always work.
 
@@ -43,5 +43,5 @@ update it with any change.
 
 ## Writing
 
-Plain, friendly copy for users; section headings are short and plain. Be honest about hardware
+Plain, factual copy for users, not marketing copy: say what the app does, without hype or slogans. Section headings are short and plain (Scanning, Network scanning). Run a de-AI pass on new copy. Be honest about hardware
 status (only the 848 is tested). Never use the em dash character anywhere.
