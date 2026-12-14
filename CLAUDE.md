@@ -4,6 +4,13 @@ Static Astro site for Flexdrum, open software for Hasselblad and Imacon Flextigh
 with bun: `bun run dev`, `bun run build`, `bun run test`. The app itself lives in
 narrowstacks/flexdrum. Same stack and layout as narrowstacks/deep-field-website.
 
+## Phones
+
+The site must work fully on a phone, though the app can't be installed there. Phones and tablets see a
+"Share link / Copy link" card instead of download buttons. Before a PR, run `bun run build` and
+`bun run check:mobile` (390x844, needs Playwright's Chromium once: `bunx playwright install chromium`);
+it fails on any page that scrolls sideways.
+
 ## Release data
 
 The version, file sizes and changelog come from the app's GitHub releases at build time

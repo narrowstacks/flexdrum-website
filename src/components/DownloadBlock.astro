@@ -36,6 +36,14 @@ const available = options.filter((o) => d[o.key]);
 ---
 
 <div class="dl" id={id} data-dl>
+  <div class="dl__phone" data-phone hidden>
+    <p class="dl__phone-title">Flexdrum is for computers</p>
+    <p class="dl__phone-text">It runs on macOS, Windows and Linux, not on phones or tablets. Send this page to your computer and download it there.</p>
+    <div class="dl__phone-actions">
+      <button type="button" class="dl__send" data-share hidden data-track="Send link" data-track-from={`${from} share`}>Share link</button>
+      <button type="button" class="dl__send dl__send--ghost" data-copy-link data-track="Send link" data-track-from={`${from} copy`}>Copy link</button>
+    </div>
+  </div>
   {latest && available.length > 0 ? (
     <>
       {(['mac', 'windows', 'linux'] as const).map((os, i) => {
@@ -98,8 +106,35 @@ const available = options.filter((o) => d[o.key]);
 <script>
   // Show the button for the visitor's own system. Without a match, macOS stays first.
   const ua = navigator.userAgent;
+  // iPadOS reports itself as a Mac, so a Mac with a touch screen counts as a tablet.
+  const phone =
+    /iPhone|iPad|iPod|Android|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (phone) {
+    // Phones and tablets can't run the app: offer to send the page to a computer instead.
+    document.querySelectorAll<HTMLElement>('[data-dl]').forEach((block) => {
+      block.classList.add('dl--phone');
+      block.querySelector<HTMLElement>('[data-phone]')!.hidden = false;
+      block.querySelectorAll<HTMLElement>('.dl__btn').forEach((b) => (b.hidden = true));
+      const share = block.querySelector<HTMLButtonElement>('[data-share]')!;
+      if (typeof navigator.share === 'function') {
+        share.hidden = false;
+        share.addEventListener('click', () => {
+          navigator.share({ title: document.title, url: location.origin + '/' }).catch(() => {});
+        });
+      }
+      const copy = block.querySelector<HTMLButtonElement>('[data-copy-link]')!;
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(location.origin + '/');
+          copy.textContent = 'Copied';
+        } catch {
+          copy.textContent = location.host;
+        }
+      });
+    });
+  }
   const os = /Windows/i.test(ua) ? 'windows' : /Linux|X11/i.test(ua) && !/Android/i.test(ua) ? 'linux' : 'mac';
-  document.querySelectorAll<HTMLElement>('[data-dl]').forEach((block) => {
+  if (!phone) document.querySelectorAll<HTMLElement>('[data-dl]').forEach((block) => {
     const buttons = block.querySelectorAll<HTMLElement>('.dl__btn[data-os]');
     const mine = block.querySelector<HTMLElement>(`.dl__btn[data-os="${os}"]`);
     if (!mine) return;
@@ -169,7 +204,68 @@ const available = options.filter((o) => d[o.key]);
     opacity: 0.8;
   }
 
+  .dl__phone {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    max-width: 30rem;
+  }
+
+  .dl__phone[hidden] {
+    display: none;
+  }
+
+  .dl__phone-title {
+    font-family: var(--display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .dl__phone-text {
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+
+  .dl__phone-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .dl__send {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 0;
+    background: var(--amber);
+    color: var(--amber-ink);
+    font: 600 1rem var(--body);
+    cursor: pointer;
+  }
+
+  .dl__send[hidden] {
+    display: none;
+  }
+
+  .dl__send--ghost {
+    background: var(--raised);
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line) inset;
+  }
+
+  /* Without a share sheet, Copy link is the only action, so it takes the main color. */
+  .dl__send[hidden] + .dl__send--ghost {
+    background: var(--amber);
+    color: var(--amber-ink);
+    box-shadow: none;
+  }
+
   .dl__more summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
     cursor: pointer;
     color: var(--muted);
     font-size: 0.95rem;
