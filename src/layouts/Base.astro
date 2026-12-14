@@ -49,13 +49,12 @@ const path = Astro.url.pathname;
         </a>
         <nav aria-label="Main">
           <ul>
+            <li class="top__keep"><a href="/docs" aria-current={path.startsWith('/docs') ? 'page' : undefined}>Guides</a></li>
             <li><a href="/#flexcolor">FlexColor</a></li>
-            <li><a href="/#scan">Scanning</a></li>
-            <li><a href="/#develop">Develop</a></li>
             <li><a href="/#scanners">Scanners</a></li>
             <li><a href="/changelog" aria-current={path.startsWith('/changelog') ? 'page' : undefined}>Changelog</a></li>
             <li><a href={REPO_URL}>GitHub</a></li>
-            <li><a class="top__get" href="/#download">Download</a></li>
+            <li class="top__keep"><a class="top__get" href="/#download">Download</a></li>
           </ul>
         </nav>
       </div>
@@ -73,6 +72,7 @@ const path = Astro.url.pathname;
             Flexdrum, open software for Flextight scanners.
           </p>
           <ul>
+            <li><a href="/docs">Guides</a></li>
             <li><a href="/changelog">Changelog</a></li>
             <li><a href="/privacy">Privacy</a></li>
             <li><a href={`${REPO_URL}/releases`}>All releases</a></li>
@@ -162,7 +162,7 @@ const path = Astro.url.pathname;
   }
 
   @media (max-width: 760px) {
-    nav li:not(:last-child):not(:nth-child(5)) {
+    nav li:not(.top__keep) {
       display: none;
     }
   }

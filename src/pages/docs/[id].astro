@@ -1,0 +1,122 @@
+---
+import { getCollection, render } from 'astro:content';
+import Docs from '../../layouts/Docs.astro';
+import { getSections, platformsOf, sectionOf, titleOf } from '../../lib/help';
+
+export async function getStaticPaths() {
+  return (await getCollection('help')).map((topic) => ({ params: { id: topic.id }, props: { topic } }));
+}
+
+const { topic } = Astro.props;
+const { Content, headings } = await render(topic);
+const sections = await getSections();
+const section = sections.find((s) => s.id === sectionOf(topic));
+const flat = sections.flatMap((s) => s.topics);
+const i = flat.findIndex((t) => t.id === topic.id);
+const prev = flat[i - 1];
+const next = flat[i + 1];
+const title = titleOf(topic);
+// A file with its own # heading (the copied cli.md) shows that heading instead of ours.
+const ownH1 = !topic.data.title && headings.some((h) => h.depth === 1);
+const platforms = platformsOf(topic);
+const editUrl = `https://github.com/narrowstacks/flexdrum/blob/main/docs/${topic.id === 'flexctl' ? 'cli.md' : `help/${topic.id}.md`}`;
+---
+
+<Docs
+  title={`${title}: Flexdrum guides`}
+  description={topic.data.description ?? `${title}, in the Flexdrum guides.`}
+  current={topic.id}
+  headings={headings}
+>
+  <header slot="head" class="ghead">
+    <p class="ghead__sec">{section?.title}</p>
+    {!ownH1 && <h1>{title}</h1>}
+    {platforms.length > 0 && (
+      <p class="ghead__os">
+        {platforms.map((p) => <span>{p}</span>)}
+      </p>
+    )}
+  </header>
+  <Content />
+  <footer slot="foot" class="gfoot">
+    <nav class="gfoot__pn" aria-label="Previous and next guide">
+      {prev ? <a href={`/docs/${prev.id}`}><span>Previous</span>{titleOf(prev)}</a> : <span />}
+      {next && <a class="gfoot__next" href={`/docs/${next.id}`}><span>Next</span>{titleOf(next)}</a>}
+    </nav>
+    <p class="gfoot__edit">
+      The app's help uses the same text. <a href={editUrl}>Suggest a change on GitHub</a>
+    </p>
+  </footer>
+</Docs>
+
+<style>
+  .ghead__sec {
+    color: var(--amber);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+
+  .ghead h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+  }
+
+  .ghead__os {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -4px 0 18px;
+  }
+
+  .ghead__os span {
+    font-size: 0.82rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 10px;
+    color: var(--muted);
+  }
+
+  .gfoot {
+    margin-top: 48px;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+
+  .gfoot__pn {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .gfoot__pn a {
+    display: grid;
+    gap: 2px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .gfoot__pn a:hover {
+    border-color: var(--muted);
+  }
+
+  .gfoot__pn span {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .gfoot__next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .gfoot__edit {
+    margin: 20px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>

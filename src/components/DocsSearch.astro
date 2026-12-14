@@ -1,0 +1,161 @@
+---
+// Search box for the guides. It loads /docs/search.json on first use and matches every word
+// typed against each guide's title, headings and text. No library, no server.
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="dsearch" data-dsearch>
+  <label class="dsearch__label" for={id}>Search the guides</label>
+  <input id={id} class="dsearch__input" type="search" placeholder="Search the guides" autocomplete="off" spellcheck="false" />
+  <ul class="dsearch__results" role="list" hidden></ul>
+</div>
+
+<script>
+  interface Entry {
+    id: string;
+    title: string;
+    section: string;
+    description: string;
+    headings: string[];
+    text: string;
+  }
+  let index: Promise<Entry[]> | null = null;
+  const load = () => (index ??= fetch('/docs/search.json').then((r) => r.json()));
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  function score(e: Entry, words: string[]): number {
+    let total = 0;
+    for (const w of words) {
+      const t = e.title.toLowerCase().includes(w) ? 8 : 0;
+      const h = e.headings.some((x) => x.toLowerCase().includes(w)) ? 4 : 0;
+      const d = e.description.toLowerCase().includes(w) ? 3 : 0;
+      const x = e.text.toLowerCase().includes(w) ? 1 : 0;
+      if (!(t || h || d || x)) return 0;
+      total += t + h + d + x;
+    }
+    return total;
+  }
+
+  function snippet(e: Entry, word: string): string {
+    if (e.description) return esc(e.description);
+    const i = e.text.toLowerCase().indexOf(word);
+    if (i < 0) return esc(e.text.slice(0, 110));
+    const start = Math.max(0, i - 40);
+    return `${start ? '…' : ''}${esc(e.text.slice(start, i + 80))}…`;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-dsearch]').forEach((box) => {
+    const input = box.querySelector('input')!;
+    const list = box.querySelector('ul')!;
+    input.addEventListener('focus', load, { once: true });
+    input.addEventListener('input', async () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+      if (!words.length) {
+        list.hidden = true;
+        return;
+      }
+      const hits = (await load())
+        .map((e) => [e, score(e, words)] as const)
+        .filter(([, s]) => s > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+      list.innerHTML = hits.length
+        ? hits
+            .map(([e]) => `<li><a href="/docs/${esc(e.id)}"><b>${esc(e.title)}</b><span class="dsearch__sec">${esc(e.section)}</span><span>${snippet(e, words[0])}</span></a></li>`)
+            .join('')
+        : '<li class="dsearch__none">No guide matches. Try another word, or ask on GitHub.</li>';
+      list.hidden = false;
+    });
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        input.value = '';
+        list.hidden = true;
+      }
+      if (ev.key === 'Enter') list.querySelector('a')?.click();
+    });
+  });
+</script>
+
+<style>
+  .dsearch {
+    position: relative;
+  }
+
+  .dsearch__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .dsearch__input {
+    width: 100%;
+    min-height: 44px;
+    font: 16px var(--body);
+    color: var(--ink);
+    background: var(--deep);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 14px;
+  }
+
+  .dsearch__input:focus {
+    border-color: var(--amber);
+    outline: none;
+  }
+
+  .dsearch__results {
+    position: absolute;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.8);
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .dsearch__results[hidden] {
+    display: none;
+  }
+
+  .dsearch__results :global(a) {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .dsearch__results :global(a:hover),
+  .dsearch__results :global(a:focus-visible) {
+    background: var(--raised);
+  }
+
+  .dsearch__results :global(b) {
+    color: var(--ink);
+    font-size: 1rem;
+  }
+
+  .dsearch__results :global(.dsearch__sec) {
+    color: var(--amber);
+    font-size: 0.8rem;
+  }
+
+  .dsearch__results :global(.dsearch__none) {
+    padding: 10px 12px;
+    color: var(--muted);
+  }
+</style>

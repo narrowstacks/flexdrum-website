@@ -1,0 +1,131 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { getSections, titleOf } from '../../lib/help';
+
+const sections = await getSections();
+---
+
+<Docs title="Guides: Flexdrum" description="How to install Flexdrum, add the firmware, connect a Flextight scanner, scan, convert film and export.">
+  <header slot="head">
+    <h1 class="dhome__title">Guides</h1>
+    <p class="lede">
+      How to set up Flexdrum, scan, convert film and export. The app's help has the same text: in the app, put the
+      pointer on a part of the window and press F1.
+    </p>
+  </header>
+  <div class="dhome">
+    {sections.map((s) => (
+      <section class="dhome__sec" aria-labelledby={`sec-${s.id}`}>
+        <h2 id={`sec-${s.id}`}>
+          {s.title}
+          <span>{s.topics.length} {s.topics.length === 1 ? 'guide' : 'guides'}</span>
+        </h2>
+        <ul role="list">
+          {s.topics.map((t) => (
+            <li>
+              <a href={`/docs/${t.id}`}>
+                <b>{titleOf(t)}</b>
+                {t.data.description && <span>{t.data.description}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Docs>
+
+<style>
+  .dhome__title {
+    font-size: clamp(2.4rem, 6vw, 3.4rem);
+  }
+
+  .dhome {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 18px;
+    margin-top: 28px;
+    align-items: start;
+  }
+
+  .dhome__sec {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .dhome__sec h2 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 16px 18px 14px;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid var(--line);
+    background: var(--deep);
+  }
+
+  .dhome__sec h2 span {
+    font-family: var(--body);
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .dhome__sec ul {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+  }
+
+  .dhome__sec li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .dhome__sec a {
+    position: relative;
+    display: grid;
+    gap: 3px;
+    padding: 12px 40px 12px 12px;
+    border-radius: 9px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .dhome__sec a::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -4px;
+    border-top: 2px solid var(--muted);
+    border-right: 2px solid var(--muted);
+    transform: rotate(45deg);
+  }
+
+  .dhome__sec a:hover {
+    background: var(--raised);
+  }
+
+  .dhome__sec a:hover::after {
+    border-color: var(--amber);
+  }
+
+  .dhome__sec b {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .dhome__sec a span {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+</style>

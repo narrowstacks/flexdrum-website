@@ -1,0 +1,10 @@
+# Sections of the help, in display order: id = Title.
+# Copied from narrowstacks/flexdrum docs/help/ by the app's Website workflow; do not edit here.
+get-started = Get started
+flexcolor = Coming from FlexColor
+scanning = Scanning
+network = Network scanning
+film = Film conversion
+export = Files and export
+flexctl = flexctl
+scanners-help = Scanners and help

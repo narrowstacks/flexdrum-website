@@ -4,6 +4,24 @@ Static Astro site for Flexdrum, open software for Hasselblad and Imacon Flextigh
 with bun: `bun run dev`, `bun run build`, `bun run test`. The app itself lives in
 narrowstacks/flexdrum. Same stack and layout as narrowstacks/deep-field-website.
 
+## Phones
+
+The site must work fully on a phone, though the app can't be installed there. Phones and tablets see a
+"Share link / Copy link" card instead of download buttons. Before a PR, run `bun run build` and
+`bun run check:mobile` (390x844, needs Playwright's Chromium once: `bunx playwright install chromium`);
+it fails on any page that scrolls sideways.
+
+## Guides
+
+`/docs` shows the app's help. The Markdown lives in narrowstacks/flexdrum `docs/help/`, which is the
+single source for the app and the site. The app's Website workflow copies it unchanged to
+`src/content/help/` (the topics, `sections.txt` and `img/`), and `docs/cli.md` to
+`src/content/help/flexctl.md`, so don't edit those files here: change them in the app repo. The site
+reads single-line front matter (`title`, `section`, `order`, `description`, `platforms`), groups
+topics by `sections.txt` (`id = Title`, in display order), and turns `help:<id>` links into
+`/docs/<id>` (`src/lib/help.ts`, `src/lib/help-links.mjs`). The app links to `/docs/<id>`, so keep
+that URL shape. Search is a small script over `/docs/search.json`, built at build time.
+
 ## Release data
 
 The version, file sizes and changelog come from the app's GitHub releases at build time
