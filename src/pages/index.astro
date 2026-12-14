@@ -6,6 +6,7 @@ import DevelopPlayground from '../components/DevelopPlayground.astro';
 import { getReleaseData } from '../lib/releases';
 import { INSTALL_PS1_URL, INSTALL_SH_URL, REPO_URL } from '../lib/github-release';
 import { inline } from '../lib/markdown';
+import { getCollection } from 'astro:content';
 
 const { latest } = await getReleaseData();
 const highlights = (latest?.notes ?? '')
@@ -28,6 +29,16 @@ const fileFeatures = [
   { title: 'Finder and Quick Look', text: 'On macOS, Finder shows thumbnails of 3F files and Quick Look previews them. This works for FlexColor\'s 3F files too.' },
 ];
 
+// Entry points by what the visitor needs. Each links to its guide once the help has it, and to
+// the section on this page until then.
+const guideIds = new Set((await getCollection('help')).map((t) => t.id));
+const guide = (id: string, fallback: string) => (guideIds.has(id) ? `/docs/${id}` : fallback);
+const paths = [
+  { title: 'I use FlexColor', text: 'Open your 3F files and load your presets.', href: guide('open-3f-files', '#flexcolor') },
+  { title: 'My computer has no FireWire', text: 'Leave the scanner on an older computer and scan over the network.', href: guide('pair-network-scanner', '#network') },
+  { title: 'I am new to Flextight scanners', text: 'Install the app, add the firmware and make a first scan.', href: guide('install-macos', '#start') },
+  { title: 'I want to use scripts', text: 'Scan and convert from the command line with flexctl.', href: guide('flexctl', '#cli') },
+];
 const BREW_CMD = 'brew install --cask narrowstacks/flexdrum/flexdrum';
 
 const compat = [
@@ -65,6 +76,23 @@ const scanners = [
         <DownloadBlock latest={latest} from="Hero" id="download" />
       </div>
       <AppMock />
+    </div>
+  </section>
+
+  <section class="paths" aria-labelledby="paths-title">
+    <div class="wrap">
+      <h2 id="paths-title" class="paths__title">Where to start</h2>
+      <ul class="paths__list" role="list">
+        {paths.map((p) => (
+          <li>
+            <a href={p.href}>
+              <b>{p.title}</b>
+              <span>{p.text}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="paths__all"><a href="/docs">All guides</a></p>
     </div>
   </section>
 
@@ -846,5 +874,79 @@ const scanners = [
   .news ul {
     padding-left: 20px;
     color: var(--muted);
+  }
+
+  .paths {
+    padding: 8px 0 56px;
+  }
+
+  .paths__title {
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    margin-bottom: 18px;
+  }
+
+  .paths__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 14px;
+  }
+
+  .paths__list a {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    height: 100%;
+    padding: 18px 44px 18px 20px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.12s ease, transform 0.12s ease;
+  }
+
+  .paths__list a::after {
+    content: '';
+    position: absolute;
+    right: 18px;
+    top: 22px;
+    width: 9px;
+    height: 9px;
+    border-top: 2px solid var(--amber);
+    border-right: 2px solid var(--amber);
+    transform: rotate(45deg);
+  }
+
+  .paths__list a:hover {
+    border-color: var(--amber);
+    transform: translateY(-2px);
+  }
+
+  .paths__list b {
+    font-family: var(--display);
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  .paths__list span {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .paths__all {
+    margin: 16px 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .paths__list a {
+      transition: none;
+    }
+
+    .paths__list a:hover {
+      transform: none;
+    }
   }
 </style>

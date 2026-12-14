@@ -1,0 +1,245 @@
+---
+// Page frame for the guides: sidebar with the sections, the guide, and "On this page".
+// On narrow screens the sidebar folds into a "Guides" menu and "On this page" folds too.
+import Base from './Base.astro';
+import DocsSearch from '../components/DocsSearch.astro';
+import { getSections, titleOf } from '../lib/help';
+
+interface Props {
+  title: string;
+  description: string;
+  current?: string;
+  headings?: { depth: number; slug: string; text: string }[];
+}
+
+const { title, description, current, headings = [] } = Astro.props;
+const sections = await getSections();
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={title} description={description}>
+  <div class="wrap docs">
+    <aside class="docs__side" aria-label="Guides">
+      <DocsSearch id="docs-search" />
+      <details class="docs__menu" open>
+        <summary>All guides</summary>
+        <nav>
+          <a class="docs__home" href="/docs" aria-current={current ? undefined : 'page'}>Overview</a>
+          {sections.map((s) => (
+            <div class="docs__group">
+              <p>{s.title}</p>
+              <ul role="list">
+                {s.topics.map((t) => (
+                  <li>
+                    <a href={`/docs/${t.id}`} aria-current={t.id === current ? 'page' : undefined}>
+                      {titleOf(t)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </details>
+    </aside>
+
+    <article class="docs__main">
+      <slot name="head" />
+      {toc.length > 1 && (
+        <details class="docs__toc docs__toc--inline">
+          <summary>On this page</summary>
+          <ul role="list">{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+        </details>
+      )}
+      <div class="prose">
+        <slot />
+      </div>
+      <slot name="foot" />
+    </article>
+
+    {toc.length > 1 && (
+      <nav class="docs__toc docs__toc--side" aria-label="On this page">
+        <p>On this page</p>
+        <ul role="list">{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+      </nav>
+    )}
+  </div>
+</Base>
+
+<script>
+  // Open the guides menu on wide screens, fold it on narrow ones (it starts open for no-JS).
+  const menu = document.querySelector<HTMLDetailsElement>('.docs__menu');
+  const wide = matchMedia('(min-width: 900px)');
+  const sync = () => menu && (menu.open = wide.matches);
+  sync();
+  wide.addEventListener('change', sync);
+
+  // Copy buttons on code blocks.
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'prose__copy';
+    b.textContent = 'Copy';
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+        b.textContent = 'Copied';
+      } catch {
+        b.textContent = 'Select and copy';
+      }
+      setTimeout(() => (b.textContent = 'Copy'), 1600);
+    });
+    pre.parentElement!.insertBefore(b, pre);
+    const box = document.createElement('div');
+    box.className = 'prose__code';
+    pre.replaceWith(box);
+    box.append(b, pre);
+  });
+</script>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) 200px;
+    gap: 40px;
+    padding-top: 36px;
+    padding-bottom: 80px;
+    align-items: start;
+  }
+
+  .docs__side,
+  .docs__toc--side {
+    position: sticky;
+    top: 84px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+  }
+
+  .docs__menu {
+    margin-top: 18px;
+  }
+
+  .docs__menu summary {
+    display: none;
+  }
+
+  .docs__menu nav {
+    display: grid;
+    gap: 18px;
+  }
+
+  .docs__group p,
+  .docs__toc p {
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .docs__group ul,
+  .docs__toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .docs__side a,
+  .docs__toc a {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    padding: 5px 10px;
+    margin-left: -10px;
+    border-radius: 7px;
+  }
+
+  .docs__toc a {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .docs__side a:hover,
+  .docs__toc a:hover {
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  .docs__side a[aria-current='page'] {
+    color: var(--amber);
+    background: rgb(242 180 80 / 0.1);
+  }
+
+  .docs__toc--inline {
+    display: none;
+  }
+
+  .docs__main {
+    min-width: 0;
+  }
+
+  @media (max-width: 1140px) {
+    .docs {
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .docs__toc--side {
+      display: none;
+    }
+
+    .docs__toc--inline {
+      display: block;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .docs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding-top: 20px;
+    }
+
+    .docs__side {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .docs__menu summary {
+      display: flex;
+    }
+  }
+
+  .docs__menu summary,
+  .docs__toc--inline summary {
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .docs__menu[open] summary {
+    margin-bottom: 14px;
+  }
+
+  .docs__toc--inline {
+    margin: 0 0 24px;
+  }
+
+  .docs__toc--inline summary {
+    display: flex;
+  }
+
+  .docs__toc--inline ul {
+    padding: 10px 14px 0;
+  }
+
+  .docs__toc--inline a {
+    padding: 8px 10px;
+  }
+</style>

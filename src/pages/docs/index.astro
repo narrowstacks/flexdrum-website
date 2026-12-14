@@ -1,0 +1,83 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { getSections, titleOf } from '../../lib/help';
+
+const sections = await getSections();
+---
+
+<Docs title="Guides: Flexdrum" description="How to install Flexdrum, add the firmware, connect a Flextight scanner, scan, convert film and export.">
+  <header slot="head">
+    <h1 class="dhome__title">Guides</h1>
+    <p class="lede">
+      How to set up Flexdrum, scan, convert film and export. The app's help has the same text: in the app, put the
+      pointer on a part of the window and press F1.
+    </p>
+  </header>
+  <div class="dhome">
+    {sections.map((s) => (
+      <section class="dhome__sec">
+        <h2>{s.title}</h2>
+        <ul role="list">
+          {s.topics.map((t) => (
+            <li>
+              <a href={`/docs/${t.id}`}>
+                <b>{titleOf(t)}</b>
+                {t.data.description && <span>{t.data.description}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Docs>
+
+<style>
+  .dhome__title {
+    font-size: clamp(2.4rem, 6vw, 3.4rem);
+  }
+
+  .dhome {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .dhome__sec {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 12px;
+  }
+
+  .dhome__sec h2 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+  }
+
+  .dhome__sec ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .dhome__sec a {
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px;
+    margin: 0 -10px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .dhome__sec a:hover {
+    background: var(--raised);
+  }
+
+  .dhome__sec a span {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+</style>

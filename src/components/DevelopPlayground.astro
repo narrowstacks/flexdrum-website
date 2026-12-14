@@ -6,7 +6,7 @@
 
 <div class="play" data-play>
   <div class="play__stage">
-    <canvas class="play__canvas" width="387" height="566" data-canvas aria-label="A B&W negative of a coastline. The part right of the split line shows the developed positive."></canvas>
+    <canvas class="play__canvas" width="370" height="500" data-canvas aria-label="A B&W negative of clouds over San Francisco Bay. The part right of the split line shows the developed positive."></canvas>
     <div class="play__split" data-split aria-hidden="true"><span>Negative</span><span>Positive</span></div>
     <input class="play__splitter" type="range" min="0" max="100" value="42" aria-label="Split position" data-splitter />
   </div>
@@ -48,7 +48,7 @@
     let negative: Uint8ClampedArray | null = null;
 
     const img = new Image();
-    img.src = '/img/point-reyes.webp';
+    img.src = '/img/bernal.webp';
     img.onload = () => {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
