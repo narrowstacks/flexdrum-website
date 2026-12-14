@@ -20,8 +20,11 @@ to the releases page. `install.sh` and `install.ps1` keep fixed names, so their
 Vercel builds a commit only when its subject carries the marker for its environment: `[deploy]`
 for production on `main`, `[preview]` for branches (`scripts/should-deploy.sh`). A merge needs
 `[deploy]` when it changes `src/`, `public/`, `astro.config.mjs`, `package.json`, `bun.lock`,
-`bunfig.toml`, `vercel.json` or `tsconfig.json`. After an app release, ship a rebuild with an empty
-`chore: ship [deploy]` commit.
+`bunfig.toml`, `vercel.json` or `tsconfig.json`. Publishing an app release ships a rebuild
+by itself: the app's Website workflow (`.github/workflows/website.yml` in narrowstacks/flexdrum)
+pushes `chore: ship Flexdrum <v> [deploy]` here, which also copies the release's `CHANGELOG.md`
+to `src/data/CHANGELOG.md`. If that workflow fails, push an empty `chore: ship [deploy]` commit by
+hand.
 
 ## Look
 

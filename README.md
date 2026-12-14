@@ -14,7 +14,7 @@ bun run test
 ## Release data
 
 The version, file sizes and changelog come from the GitHub API at build time
-(`src/lib/github-release.ts`), so a new release only needs a rebuild. The release files have the
+(`src/lib/github-release.ts`), so a new release only needs a rebuild, which the app's release publishing starts on its own (a `[deploy]` commit pushed here). The release files have the
 version in their names, so the download buttons point at the newest release's files as of the
 build. Before the first release they link to the releases page. If the API can't be reached, the
 changelog falls back to `src/data/CHANGELOG.md`, a snapshot of the app repo's changelog. Set
