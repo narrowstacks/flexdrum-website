@@ -86,6 +86,7 @@ const path = Astro.url.pathname;
           project, not made by, affiliated with or endorsed by Hasselblad. The names only say which scanners and files
           it works with.
         </p>
+        <p class="foot__by">Made by <a href="https://narrowstacks.dev">narrowstacks</a></p>
       </div>
     </footer>
     <!-- Vercel Web Analytics, here rather than in <head>: it renders a custom element, which
@@ -211,5 +212,11 @@ const path = Astro.url.pathname;
     font-size: 0.82rem;
     color: #7f828a;
     max-width: 60rem;
+  }
+
+  .foot__by {
+    margin: 12px 0 0;
+    font-size: 0.82rem;
+    color: #7f828a;
   }
 </style>
