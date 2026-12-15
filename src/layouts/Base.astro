@@ -53,7 +53,7 @@ const path = Astro.url.pathname;
             <li><a href="/#flexcolor">FlexColor</a></li>
             <li><a href="/#scanners">Scanners</a></li>
             <li><a href="/changelog" aria-current={path.startsWith('/changelog') ? 'page' : undefined}>Changelog</a></li>
-            <li><a href={REPO_URL}>GitHub</a></li>
+            <li><a href={REPO_URL} data-track="GitHub" data-track-from="Header">GitHub</a></li>
             <li class="top__keep"><a class="top__get" href="/#download">Download</a></li>
           </ul>
         </nav>
@@ -77,7 +77,7 @@ const path = Astro.url.pathname;
             <li><a href="/privacy">Privacy</a></li>
             <li><a href={`${REPO_URL}/releases`}>All releases</a></li>
             <li><a href={`${REPO_URL}/issues`}>Report a problem</a></li>
-            <li><a href={REPO_URL}>Source on GitHub</a></li>
+            <li><a href={REPO_URL} data-track="GitHub" data-track-from="Footer">Source on GitHub</a></li>
             <li><a href={`${REPO_URL}/blob/main/LICENSE`}>License (GPL-3.0)</a></li>
           </ul>
         </div>

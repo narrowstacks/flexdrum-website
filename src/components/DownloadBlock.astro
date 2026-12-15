@@ -96,6 +96,7 @@ const available = options.filter((o) => d[o.key]);
       </a>
     </>
   )}
+  <slot />
   <p class="dl__req">
     macOS 11 or later (Apple silicon and Intel) · Windows 10 and 11 (x64 and ARM64) · Linux (x86_64 and aarch64).
     Free and open source. The app updates itself.
@@ -260,6 +261,11 @@ const available = options.filter((o) => d[o.key]);
     background: var(--amber);
     color: var(--amber-ink);
     box-shadow: none;
+  }
+
+  /* Phones can't install the app, so the list of other files only adds length there. */
+  .dl--phone .dl__more {
+    display: none;
   }
 
   .dl__more summary {

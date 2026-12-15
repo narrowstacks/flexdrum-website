@@ -1,4 +1,5 @@
-// Counts clicks on download links with Vercel Web Analytics, as a "Download" event. The links go
+// Counts clicks on download links with Vercel Web Analytics, as a "Download" event (and clicks on
+// the source links, as "GitHub"; /privacy lists every event). The links go
 // straight to the DMG on GitHub, so the click is the only signal there is. Each link says where it
 // is (`data-track-from`) and, on the changelog, which version (`data-track-version`). Delegated
 // from the document, so it covers every link on every page.
