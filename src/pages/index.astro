@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import AppMock from '../components/AppMock.astro';
 import DownloadBlock from '../components/DownloadBlock.astro';
-import DevelopPlayground from '../components/DevelopPlayground.astro';
 import { getReleaseData } from '../lib/releases';
 import { INSTALL_PS1_URL, INSTALL_SH_URL, REPO_URL } from '../lib/github-release';
 import { inline } from '../lib/markdown';
@@ -258,12 +257,6 @@ const scanners = [
         engine, so FlexColor presets load and previews match. Two newer engines, Print and Flat, read the film base
         from the rebate and can fit one setting to a whole roll.
       </p>
-
-      <div class="try">
-        <h3>Levels demo</h3>
-        <p>A small version of the levels controls, running in your browser on an 8-bit image. Drag across the picture to move the split.</p>
-        <DevelopPlayground />
-      </div>
 
       <div class="two">
         <div>
@@ -754,14 +747,6 @@ const scanners = [
   }
 
   .two p {
-    color: var(--muted);
-  }
-
-  .try {
-    margin-top: 40px;
-  }
-
-  .try > p {
     color: var(--muted);
   }
 
