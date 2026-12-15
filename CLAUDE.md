@@ -61,9 +61,10 @@ A PR that changes how the site looks shows it in the PR body: before and after f
 for something new, at desktop width and at phone width (390x844) where they differ. An issue that
 reports a visual bug or proposes a visual change has a screenshot of how it looks now. If you
 cannot make one, say why. Take them with Playwright against `bun run build` output (as
-`scripts/mobile-check.mjs` does). In a browser, drag the image into GitHub. From an agent, push the
-images to the `screenshots` branch here (images only, never merged) under a folder named for your
-branch and link `https://raw.githubusercontent.com/narrowstacks/flexdrum-website/screenshots/<branch>/<file>.png`;
+`scripts/mobile-check.mjs` does). Upload them with `gh --attach` (the `github-attach` skill). In a
+cloud session, where `gh pr` and `gh issue` don't work, push the images to the `screenshots` branch
+here (images only, never merged) under a folder named for your branch and link
+`https://raw.githubusercontent.com/narrowstacks/flexdrum-website/screenshots/<branch>/<file>.png`;
 the steps are in narrowstacks/flexdrum `docs/agents/screenshots.md`. Never commit screenshots to the
 PR branch.
 
