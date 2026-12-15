@@ -4,6 +4,28 @@ All notable changes to Flexdrum. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+### Added
+
+- Info cards in the inspector and in Settings now end with **More in Help**, which opens the help topic that tells more ([#653](https://github.com/narrowstacks/flexdrum/pull/653)).
+- New help topics: **Develop a scan**, **Color and color management**, one topic for each Settings pane, and a full list of keyboard shortcuts for macOS, Windows and Linux ([#653](https://github.com/narrowstacks/flexdrum/pull/653)).
+- Settings > Application has a **Style** choice again. **Rich** has a new, quieter look: soft shadows only on cards that float, thin light edges, a tinted selection and a ring on **Scan** while it scans. **Flat** stays the default ([#660](https://github.com/narrowstacks/flexdrum/pull/660)).
+- In the **Theme** menu, the Up and Down arrow keys now show each theme, as the pointer does. Press Return to keep the theme ([#662](https://github.com/narrowstacks/flexdrum/pull/662)).
+
+### Changed
+
+- Turning a scan 90° left or right is now about 8 times faster ([#654](https://github.com/narrowstacks/flexdrum/pull/654)).
+- Auto, and the fit of negatives in **Print** and **Flat**, are now 5 to 14 times faster ([#655](https://github.com/narrowstacks/flexdrum/pull/655)).
+- Help has Back and Forward buttons, and its search field is always at the top. In the help window, the topic list is in a sidebar beside the topic ([#649](https://github.com/narrowstacks/flexdrum/pull/649)).
+- **Open on the Website** at the end of each help topic is now a clear button, and links to other topics show as rows with an arrow ([#649](https://github.com/narrowstacks/flexdrum/pull/649)).
+
+### Fixed
+
+- The help window can be moved again, and its title no longer covers the macOS window buttons. On Windows and Linux it now has window buttons ([#649](https://github.com/narrowstacks/flexdrum/pull/649)).
+- macOS: Quick Look previews and Finder thumbnails of 3F files now show the scan turned, mirrored and straightened as you set it in Flexdrum ([#650](https://github.com/narrowstacks/flexdrum/issues/650)).
+- Linux: Flexdrum no longer asks you to make a new keyring or KeePassXC database when it starts. If the credential store has no default keyring, Settings now tells you how to make one ([#469](https://github.com/narrowstacks/flexdrum/issues/469)).
+
 ## [0.1.1] - 2026-12-14
 
 ### Added
