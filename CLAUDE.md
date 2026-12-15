@@ -55,6 +55,18 @@ hand.
 - Effects are hand-written CSS and small scripts with no libraries. Pause them off screen and
   respect `prefers-reduced-motion`.
 
+## Screenshots
+
+A PR that changes how the site looks shows it in the PR body: before and after for a change, after
+for something new, at desktop width and at phone width (390x844) where they differ. An issue that
+reports a visual bug or proposes a visual change has a screenshot of how it looks now. If you
+cannot make one, say why. Take them with Playwright against `bun run build` output (as
+`scripts/mobile-check.mjs` does). In a browser, drag the image into GitHub. From an agent, push the
+images to the `screenshots` branch here (images only, never merged) under a folder named for your
+branch and link `https://raw.githubusercontent.com/narrowstacks/flexdrum-website/screenshots/<branch>/<file>.png`;
+the steps are in narrowstacks/flexdrum `docs/agents/screenshots.md`. Never commit screenshots to the
+PR branch.
+
 ## Analytics and privacy
 
 Vercel Web Analytics counts visits; clicks on any element with `data-track` send an event
