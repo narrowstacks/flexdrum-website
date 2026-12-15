@@ -35,7 +35,7 @@ const guideIds = new Set((await getCollection('help')).map((t) => t.id));
 const guide = (id: string, fallback: string) => (guideIds.has(id) ? `/docs/${id}` : fallback);
 const paths = [
   { title: 'I use FlexColor', text: 'Open your 3F files and load your presets.', href: guide('open-3f-files', '#flexcolor') },
-  { title: 'My computer has no FireWire', text: 'Leave the scanner on an older computer and scan over the network.', href: guide('pair-network-scanner', '#network') },
+  { title: 'My computer has no FireWire', text: 'Leave the scanner on an older computer and scan over the network.', href: guide('network-host', '#network') },
   { title: 'I am new to Flextight scanners', text: 'Install the app, add the firmware and make a first scan.', href: guide('install-macos', '#start') },
   { title: 'I want to use scripts', text: 'Scan and convert from the command line with flexctl.', href: guide('flexctl', '#cli') },
 ];
