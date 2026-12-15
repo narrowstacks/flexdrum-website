@@ -262,6 +262,11 @@ const available = options.filter((o) => d[o.key]);
     box-shadow: none;
   }
 
+  /* Phones can't install the app, so the list of other files only adds length there. */
+  .dl--phone .dl__more {
+    display: none;
+  }
+
   .dl__more summary {
     min-height: 44px;
     display: flex;
