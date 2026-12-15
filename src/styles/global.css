@@ -58,6 +58,11 @@ a:hover {
   color: #ffd38f;
 }
 
+::selection {
+  background: color-mix(in oklab, var(--amber) 40%, transparent);
+  color: #fff;
+}
+
 :focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 3px;
