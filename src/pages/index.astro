@@ -15,16 +15,16 @@ const highlights = (latest?.notes ?? '')
   .slice(0, 4);
 
 const scanFeatures = [
-  { title: 'Batch queue', text: 'Preview a holder, draw one or more crops, and add them to the queue. The image fills in on screen as rows arrive. The queue keeps a log, can retry a failed frame, and sends a notification when it finishes.' },
-  { title: 'Holders and frames', text: 'Flexdrum reads the holder\'s code strip, finds the frames on the preview and deskews them. You can add profiles for custom holders. It also reads DX edge codes on 35 mm film.' },
-  { title: 'Resolution', text: 'The resolution choices are the scanner\'s optical steps. Optionally, the zoom lens moves to fit the crop, for the full optical resolution of that area.' },
+  { title: 'Holders and frames', text: 'Flexdrum reads the holder\'s code strip, finds the frames on the preview and straightens them, including half frames and panoramas. You can add profiles for custom holders. It also reads DX edge codes on 35 mm film.' },
+  { title: 'Crops', text: 'Draw one or more crops, or use the crops of your last scan again on the next holder. Select the ones to scan now and leave the rest.' },
+  { title: 'Resolution', text: 'The choices are the scanner\'s optical steps. The zoom lens can move to fit the crop, for the full optical resolution of that area. Best resolution measures a scan and gives the lowest dpi that keeps its detail.' },
   { title: 'Focus', text: 'Autofocus before final scans (off by default), a focus check, and a detail view that scans a small area at final resolution.' },
 ];
 
 const fileFeatures = [
   { title: 'Flexdrum 3F', text: 'Besides FlexColor-compatible 3F, Flexdrum has its own 3F flavor: the full 14-bit scan, lossless, with Flexdrum\'s metadata and BigTIFF past 4 GiB.' },
-  { title: 'Exports', text: 'TIFF, JPEG, PNG, WebP, AVIF and linear DNG, in sRGB, Adobe RGB, ProPhoto, P3 or gray. Flexdrum reads each file back after writing it.' },
-  { title: 'Presets and names', text: 'Export presets, file names from templates, and roll and frame details written to EXIF, XMP and IPTC.' },
+  { title: 'Names and metadata', text: 'File names come from templates. Roll and frame details are written to EXIF, XMP and IPTC.' },
+  { title: 'Scanner profiles', text: 'Scan an IT8 target to make a color profile for your own scanner. Flexdrum shows the color error next to that of the profile you use now.' },
   { title: 'Finder and Quick Look', text: 'On macOS, Finder shows thumbnails of 3F files and Quick Look previews them. This works for FlexColor\'s 3F files too.' },
 ];
 
@@ -35,6 +35,7 @@ const guide = (id: string, fallback: string) => (guideIds.has(id) ? `/docs/${id}
 const paths = [
   { title: 'I use FlexColor', text: 'Open your 3F files and load your presets.', href: guide('open-3f-files', '#flexcolor') },
   { title: 'My computer has no FireWire', text: 'Leave the scanner on an older computer and scan over the network.', href: guide('network-host', '#network') },
+  { title: 'I have an older SCSI Flextight', text: 'See the state of the Photo, Precision and Progression models.', href: '#scanners' },
   { title: 'I am new to Flextight scanners', text: 'Install the app, add the firmware and make a first scan.', href: guide('install-macos', '#start') },
   { title: 'I want to use scripts', text: 'Scan and convert from the command line with flexctl.', href: guide('flexctl', '#cli') },
 ];
@@ -47,19 +48,22 @@ const compat = [
   { dir: 'Mac', title: 'Thumbnails in Finder', text: 'Quick Look and Finder thumbnails work for FlexColor\'s 3F files as well as Flexdrum\'s.' },
 ];
 
+// Say only what was tried on a real scanner. 'ok' is tested, 'early' has a few real scans, and the
+// rest have no real scan yet.
 const scanners = [
-  { model: '848', state: 'Tested', note: 'Scans over FireWire on Windows, Linux and a Big Sur era iMac, and over the network.' },
-  { model: '343', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
-  { model: '646', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
-  { model: '949', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
-  { model: 'X1', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
-  { model: 'X5', state: 'Recognized', note: 'The driver detects it. Not tested on hardware.' },
+  { model: '848', level: 'ok', state: 'Tested', link: 'FireWire', note: 'Previews, scans, holder reading and autofocus work on Windows, on Linux and on a Mac with macOS 11, and over the network.' },
+  { model: 'Photo', level: 'early', state: 'First scans', link: 'SCSI', note: 'One owner scanned a 35 mm negative on Linux with flexctl, at 533 and 800 dpi. Higher resolutions, other film sizes and the app itself are not tested.' },
+  { model: '343, 646, 949, 2848, X1 and X5', level: 'none', state: 'Not tested', link: 'FireWire', note: 'These scan in the simulator. Nobody has used Flexdrum with the real scanners yet.' },
+  { model: 'Precision, II and III', level: 'none', state: 'Not tested', link: 'SCSI', note: 'These scan in the simulator. Nobody has used Flexdrum with the real scanners yet.' },
+  { model: 'Progression and Progression III', level: 'none', state: 'Not tested', link: 'SCSI', note: 'These scan in the simulator. Nobody has used Flexdrum with the real scanners yet.' },
+  { model: 'RF', level: 'none', state: 'Not yet', link: '', note: 'Flexdrum cannot scan with this model yet.' },
 ];
+const chips: Record<string, string> = { ok: 'chip--ok', early: 'chip--amber', none: '' };
 ---
 
 <Base
   title="Flexdrum: open software for Flextight scanners"
-  description="A replacement for FlexColor that runs on current macOS, Windows and Linux. It scans with Hasselblad and Imacon Flextight scanners over FireWire or over the network."
+  description="A replacement for FlexColor that runs on current macOS, Windows and Linux. It scans with Hasselblad and Imacon Flextight scanners over FireWire, SCSI or the network."
 >
   <!-- Hero -->
   <section class="hero" aria-labelledby="hero-title">
@@ -70,7 +74,7 @@ const scanners = [
         <p class="lede">
           A replacement for FlexColor that runs on current macOS, Windows and Linux. It opens FlexColor's 3F files,
           loads its presets and writes 3F files that FlexColor can still open. It scans over FireWire or over the
-          network.
+          network. Support for the older SCSI models is new and needs testers.
         </p>
         <DownloadBlock latest={latest} from="Hero" id="download">
           <a class="hero__source" href={REPO_URL} data-track="GitHub" data-track-from="Hero">
@@ -118,12 +122,12 @@ const scanners = [
         <li>
           <span class="steps__n" aria-hidden="true">02</span>
           <h3>Add the firmware</h3>
-          <p>The scanner loads firmware from the computer each time it powers on. Flexdrum does not include it, because Hasselblad owns it. The setup guide asks for your FlexColor download, checks the firmware and keeps a copy.</p>
+          <p>The scanner loads firmware from the computer each time it powers on. Flexdrum does not include it, because Hasselblad owns it. The welcome guide asks which Flextights you have, then imports the firmware for each of them from your FlexColor download.</p>
         </li>
         <li>
           <span class="steps__n" aria-hidden="true">03</span>
           <h3>Connect and scan</h3>
-          <p>Connect the scanner over FireWire, or pair with a scanner host on your network. Without a scanner, you can use the built-in 848 simulator.</p>
+          <p>Connect the scanner over FireWire (SCSI for the older models), or pair with a scanner host on your network. Without a scanner, you can use the built-in simulator.</p>
         </li>
       </ol>
 
@@ -136,8 +140,8 @@ const scanners = [
           </p>
           <p>
             On Linux, Homebrew 6.0 or later installs the AppImage and the <code>flexctl</code> command line tool, and
-            <code>brew upgrade</code> updates them. To scan over FireWire, also install the udev rule that Homebrew
-            shows after the install.
+            <code>brew upgrade</code> updates them. To scan with a scanner on that computer, also run the setup command that
+            Homebrew shows after the install.
           </p>
         </div>
         <div class="term term--copy">
@@ -178,14 +182,19 @@ const scanners = [
   <section class="section" id="scan" aria-labelledby="scan-title">
     <div class="wrap">
       <h2 id="scan-title">Scanning</h2>
-      <p class="lede">Preview, crop and scan, with a queue for batches.</p>
+      <p class="lede">Preview, crop and scan. The picture fills in from top to bottom as rows arrive, over a blurred copy of the preview.</p>
+      <figure class="shot shot--lead">
+        <img src="/img/app-scan.webp" width="1600" height="1038" loading="lazy" alt="Scan mode in Flexdrum, partway through a scan of a slide: the finished part shows a wave under a blue sky, and below the amber line is the blurred preview" />
+        <figcaption>Scan mode at 58%, shown with the simulator and a real 3F file. The part below the line is the preview.</figcaption>
+      </figure>
       <div class="batch">
         <div>
           <h3>Batch scans to 3F</h3>
           <p>
             Mark every frame on a holder, or let Flexdrum find them, and scan them all to raw 3F files in one
             unattended run. Each crop can have its own film type and conversion. Decide the look later, and export
-            the whole roll in a batch. FlexColor never made this easy.
+            the whole roll in a batch. The queue can retry a failed frame and
+            sends a notification when it finishes. FlexColor never made this easy.
           </p>
         </div>
         <ol class="batch__jobs" role="list" aria-label="Example batch">
@@ -224,7 +233,12 @@ const scanners = [
         <p>
           The host runs on Intel Macs back to macOS 10.13, on Windows and on Linux. The connection is encrypted, and
           scans are saved on the computer that runs Flexdrum. If the network drops during a scan, the host keeps the
-          scan for up to 12 hours until the app reconnects.
+          scan for up to 12 hours until the app reconnects. If the host does not come back, you can save the rows that
+          arrived as a partial scan.
+        </p>
+        <p>
+          Flexdrum remembers the hosts you pair with, each with its own name and location, so you can change between
+          scanners without pairing again.
         </p>
       </div>
       <div class="net" aria-label="Diagram: the Flextight connects to an older computer over FireWire, and that computer connects to Flexdrum on a new computer over the local network">
@@ -262,22 +276,24 @@ const scanners = [
         <div>
           <h3>Editing</h3>
           <p>
-            Crops with aspect presets, rotation and mirroring, levels, per-channel curves, black, white and gray
-            pickers, unsharp mask, and dust and scratch removal with an editable mask. Settings can be copied across a
-            roll, and every change can be undone.
+            Crop, rotate and flip a scan after it is finished. Print has sliders for exposure, contrast, highlights, shadows, whites, blacks, saturation, temperature and
+            tint. There are also curves, noise reduction, sharpening, .cube LUTs, and dust and scratch removal with an
+            editable mask. You can copy settings across a roll, match a reference picture, or start each film stock
+            from its own setup. Every change can be undone.
           </p>
         </div>
         <div>
           <h3>Viewing</h3>
           <p>
-            Full-resolution zoom, a before and after split, histograms, clipping overlays and a densitometer.
-            B&amp;W film exports as single-channel gray.
+            Full-resolution zoom, a before and after split, histograms and clipping overlays. The densitometer keeps
+            points on the picture and can set black, white or neutral from them. Survey shows two to four scans side
+            by side.
           </p>
         </div>
       </div>
       <figure class="shot">
-        <img src="/img/app-develop.webp" width="1600" height="1000" loading="lazy" alt="The Flexdrum window with a B&W negative converted to a positive, the Develop tab open with film type, conversion engine and adjustments" />
-        <figcaption>The Develop tab: film type, conversion engine and adjustments, with the histogram above.</figcaption>
+        <img src="/img/app-develop.webp" width="1600" height="1038" loading="lazy" alt="Edit mode in Flexdrum with a color negative converted to a positive: a wooden building behind a street sign, with the histogram and the Adjust sliders on the right" />
+        <figcaption>Edit mode with a Kodak Gold 200 negative and the Print conversion.</figcaption>
       </figure>
     </div>
   </section>
@@ -298,22 +314,43 @@ const scanners = [
       </div>
       <div class="split split--top">
         <div>
-          <h3>Library</h3>
+          <h3>Export</h3>
           <p>
-            Rolls and scans are kept in a library with search, filters, ratings, edit history, snapshots and
-            virtual copies. It finds moved files by content hash, re-checks files for damage, and reports a roll's
-            exposure frame by frame.
+            TIFF, JPEG, JPEG XL, PNG, WebP, AVIF and linear DNG, in sRGB, Adobe RGB, ProPhoto, P3 or gray. B&amp;W film
+            exports as single-channel gray.
           </p>
           <p>
-            It can also make contact sheets as PDF or JPEG, export a develop as a 3D LUT, and reopen an export with
-            the setting that made it.
+            Save your settings as presets. One export can write several files, such as a full-size TIFF and a small
+            JPEG. Flexdrum reads each file back after writing it, and can reopen an export with the settings that made
+            it.
           </p>
         </div>
         <figure class="shot shot--tight">
-          <img src="/img/app-export.webp" width="1400" height="1000" loading="lazy" alt="The Export sheet with saved presets in a sidebar and settings for format, color space, size and sharpening" />
-          <figcaption>Export with saved presets.</figcaption>
+          <img src="/img/app-export.webp" width="1400" height="979" loading="lazy" alt="The Export window with the Web JPEG and Print TIFF presets selected, and the names and sizes of the two files it will write" />
+          <figcaption>Two presets selected: one export writes both files.</figcaption>
         </figure>
       </div>
+      <div class="two two--library">
+        <div>
+          <h3>Library</h3>
+          <p>
+            Rolls and scans are kept in a library with search, filters, flags, ratings, edit history, snapshots and
+            virtual copies. It follows the folders you import: new 3F files are added, and scans that you rename or
+            move keep their edits.
+          </p>
+        </div>
+        <div>
+          <h3>Archive</h3>
+          <p>
+            Flexdrum checks your files for damage and can replace a damaged scan with a good copy from a backup folder.
+            It can also make contact sheets as PDF or JPEG and report a roll's exposure frame by frame.
+          </p>
+        </div>
+      </div>
+      <figure class="shot shot--after">
+        <img src="/img/app-library.webp" width="1600" height="822" loading="lazy" alt="Library mode in Flexdrum: filters on the left, a grid of seven scans in the middle, and details of the selected scan on the right" />
+        <figcaption>Library mode, with filters by film, stock, rating and flag.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -324,19 +361,20 @@ const scanners = [
     <div class="wrap">
       <h2 id="scanners-title">Supported scanners</h2>
       <p class="lede">
-        The 848 is the only model tested so far. The driver recognizes the others, but they still need testing on real
-        hardware, and some may need different firmware. If you have one and can help, <a href={`${REPO_URL}/issues`}>open an issue</a>.
+        The 848 is the only model that is fully tested. Support for the older SCSI models is new, and so far it
+        was only tried on Linux. If you have a model that is not tested and can help, <a href={`${REPO_URL}/issues`}>open an issue</a>.
       </p>
       <ul class="models" role="list">
         {scanners.map((s) => (
-          <li class={s.state === 'Tested' ? 'is-tested' : ''}>
+          <li class={s.level === 'ok' ? 'is-tested' : ''}>
             <span class="models__name">Flextight {s.model}</span>
-            <span class={`chip ${s.state === 'Tested' ? 'chip--ok' : ''}`}>{s.state}</span>
-            <span class="models__note">{s.note}</span>
+            <span class={`chip ${chips[s.level]}`}>{s.state}</span>
+            <span class="models__note">{s.link && <b>{s.link}.</b>} {s.note}</span>
           </li>
         ))}
       </ul>
       <p class="note">
+        On the models that are not fully tested, Flexdrum scans film only, without the flatbed or the slide feeder.
         On macOS 26 and later, a scanner on the Mac's own FireWire port goes through the ASFireWire driver. That
         path is not tested on a scanner yet; network scanning works. Flexdrum never writes to the scanner's flash
         memory.
@@ -756,6 +794,18 @@ const scanners = [
 
   .shot--tight {
     margin: 0;
+  }
+
+  .shot--lead {
+    margin: 36px 0 56px;
+  }
+
+  .two--library {
+    margin-bottom: 0;
+  }
+
+  .shot--after {
+    margin-top: 32px;
   }
 
   .shot img {
