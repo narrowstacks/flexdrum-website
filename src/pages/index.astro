@@ -48,17 +48,17 @@ const compat = [
   { dir: 'Mac', title: 'Thumbnails in Finder', text: 'Quick Look and Finder thumbnails work for FlexColor\'s 3F files as well as Flexdrum\'s.' },
 ];
 
-// Say only what was tried on a real scanner. 'ok' is tested, 'early' has a few real scans, and the
-// rest have no real scan yet.
+// Say only what was tried on a real scanner. 'ok' is tested, the rest have no
+// real scan yet.
 const scanners = [
   { model: '848', level: 'ok', state: 'Tested', link: 'FireWire', note: 'Previews, scans, holder reading and autofocus work on Windows, on Linux and on a Mac with macOS 11, and over the network.' },
-  { model: 'Photo', level: 'early', state: 'First scans', link: 'SCSI', note: 'One owner scanned a 35 mm negative on Linux with flexctl, at 533 and 800 dpi. Higher resolutions, other film sizes and the app itself are not tested.' },
+  { model: 'Photo', level: 'ok', state: 'Tested', link: 'SCSI', note: 'One owner tested it on Linux: with flexctl at 533, 800, 1600 and 3200 dpi with 36x24 and 60x60 frames, and with a preview and a scan in the app.' },
   { model: '343, 646, 949, 2848, X1 and X5', level: 'none', state: 'Not tested', link: 'FireWire', note: 'These scan in the simulator. Nobody has used Flexdrum with the real scanners yet.' },
   { model: 'Precision, II and III', level: 'none', state: 'Not tested', link: 'SCSI', note: 'These scan in the simulator. Nobody has used Flexdrum with the real scanners yet.' },
   { model: 'Progression and Progression III', level: 'none', state: 'Not tested', link: 'SCSI', note: 'These scan in the simulator. Nobody has used Flexdrum with the real scanners yet.' },
   { model: 'RF', level: 'none', state: 'Not yet', link: '', note: 'Flexdrum cannot scan with this model yet.' },
 ];
-const chips: Record<string, string> = { ok: 'chip--ok', early: 'chip--amber', none: '' };
+const chips: Record<string, string> = { ok: 'chip--ok', none: '' };
 ---
 
 <Base
@@ -361,8 +361,8 @@ const chips: Record<string, string> = { ok: 'chip--ok', early: 'chip--amber', no
     <div class="wrap">
       <h2 id="scanners-title">Supported scanners</h2>
       <p class="lede">
-        The 848 is the only model that is fully tested. Support for the older SCSI models is new, and so far it
-        was only tried on Linux. If you have a model that is not tested and can help, <a href={`${REPO_URL}/issues`}>open an issue</a>.
+        The 848 and the Photo are tested on real scanners. The other models are not, and SCSI was only tried on
+        Linux. If you have a model that is not tested and can help, <a href={`${REPO_URL}/issues`}>open an issue</a>.
       </p>
       <ul class="models" role="list">
         {scanners.map((s) => (
@@ -374,7 +374,7 @@ const chips: Record<string, string> = { ok: 'chip--ok', early: 'chip--amber', no
         ))}
       </ul>
       <p class="note">
-        On the models that are not fully tested, Flexdrum scans film only, without the flatbed or the slide feeder.
+        On all models except the 848, Flexdrum scans film only, without the flatbed or the slide feeder.
         On macOS 26 and later, a scanner on the Mac's own FireWire port goes through the ASFireWire driver. That
         path is not tested on a scanner yet; network scanning works. Flexdrum never writes to the scanner's flash
         memory.
