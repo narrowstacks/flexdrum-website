@@ -3,15 +3,16 @@ title: Open FlexColor files
 description: Open 3F files from FlexColor, and save 3F files that FlexColor 4.8 can open.
 section: flexcolor
 order: 0
-elements:
+elements: save, save-menu
 ---
-Flexdrum opens the 3F files (.fff and .3f) that FlexColor makes. It reads the FlexColor settings in the file and develops the scan with the FlexColor engine, so the picture looks as it did in FlexColor.
+Flexdrum opens the 3F files (.fff and .3f) that FlexColor makes. It reads the FlexColor settings in the file and develops the scan with the FlexColor conversion, so the picture looks as it did in FlexColor.
 
 ## Open a file
 
 - Select **File > Open** and select a .fff or .3f file.
 - Drag a 3F file onto the Flexdrum window.
 - Double-click a 3F file, if Flexdrum is the default application for 3F files.
+- Select **File > Open Recent** and select one of the last 10 files that you opened or saved. If Flexdrum cannot find a file, the list shows "not found" after its name. Click it to select the file at its new place. If the file is on a drive, connect the drive first, then click the file. **Clear Menu** removes all files from the list. In **Edit** with no picture open, the newest files show under **Open Recent**. Click one to open it.
 
 ## Make Flexdrum the default application
 

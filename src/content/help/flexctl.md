@@ -22,11 +22,11 @@ differ slightly as the tool changes: `--help` is the authority on flags.
 - [Environment variables](#environment-variables)
 - [Scanner commands](#scanner-commands): `list`, `info`, `capabilities`, `load-fpga`, `frames`, `plan`, `scan`, `preview`, `check-focus`, `firmware`, `bringup`, `serve`
 - [File commands](#file-commands): `convert`, `inspect`, `profile`, `build-profile`
-- [Analysis commands](#analysis-commands): `detect`, `dx`, `focus`, `negative`, `match`
+- [Analysis commands](#analysis-commands): `detect`, `dx`, `focus`, `resolve`, `negative`, `match`
 - [Round-trip editing](#round-trip-editing): `export-info`, `update-export`
 - [Rolls and names](#rolls-and-names): `roll`, `names`
 - [Library commands](#library-commands): `library`, `contact-sheet`, `stats`
-- [Installing and updating](#installing-and-updating): `self-update`
+- [Installing and updating](#installing-and-updating): `self-update`, `licenses`
 - [Output options](#output-options-for-scan-and-convert)
 - [Driving flexctl from another program](#driving-flexctl-from-another-program)
 
@@ -36,12 +36,13 @@ Only a few commands touch a scanner: `list`, `info`, `capabilities`, `load-fpga`
 `preview`, `check-focus`, `serve`, `bringup run` and `bringup usage`. Everything else reads
 files, the library or tables built into the program, and works on any machine.
 
-The built-in Flextight 848 simulator stands in for hardware. Give `--sim` to any of those
-commands:
+A built-in simulator stands in for hardware. Give `--sim` to any of those commands. It is a
+Flextight 848 unless `--sim-model` names another scanner (`flexctl list --sim` shows them):
 
 ```sh
 flexctl info --sim
 flexctl scan --sim --frame 24x36 --dpi 800 -o test.fff
+flexctl scan --sim --sim-model photo --frame 60x60 -o photo.fff
 ```
 
 By default the simulator scans a test chart. Steer it with environment variables (see below):
@@ -51,8 +52,38 @@ a second; set `FLEXDRUM_SIM_SPEED=1` for realistic timing.
 
 Without `--sim`, `scan` and `info` use the first Flextight found. `--device ID` picks one when
 several are connected (ids come from `flexctl list`). The driver has scanned with a real 848 on
-Windows and on a Big Sur era iMac; other models and the macOS 26 ASFireWire path are still
-unverified (see [hardware bring-up](roadmap/hardware-bring-up-848.md)).
+Windows and on a Big Sur era iMac, and with a real Photo on Linux; other models and the macOS 26
+ASFireWire path are still unverified (see [hardware bring-up](roadmap/hardware-bring-up-848.md)).
+
+**Scanner access on Linux.** Only root may use a SCSI device, or search for a SCSI scanner that was
+turned on after the computer, until the system says otherwise. The `.deb` sets that up. For any
+other install, run this once:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/narrowstacks/flexdrum/main/packaging/linux/scanner-access.sh | sudo sh
+```
+
+It installs a udev rule, and a small script with its polkit policy (the file lists them). Where
+`/usr` is read-only (Fedora Silverblue, SteamOS) it installs only the rule, and the search asks for a
+password.
+
+Both work only for the person at the computer. For `flexctl` over SSH or as a service (a scanner host
+that runs `serve`), end the command with `sudo sh -s -- --host`, also with the `.deb`, then restart
+the computer. It adds you (or the user of `--user NAME`) to the group `flexdrum`, which may use the
+scanner and search for it without a password, also where `/usr` is read-only.
+
+A Photo, Precision or Progression forgets its firmware when it is turned off. `--microcode FILE`
+names the firmware file from the `Firmware` folder of your own FlexColor (`microcod.dtp` for the
+Photo, `MICROCOD.3XX` for the Precisions, `Microcod.a3` for the Progressions). It takes only a file that
+FlexColor 4.0.3 or 4.8 ships, and refuses a damaged one. The command sends it when the scanner needs
+it, into the scanner's memory only:
+
+```sh
+flexctl scan --microcode Firmware/microcod.dtp --frame 60x60 --dpi 800 -o photo.fff
+```
+
+These scanners have run in their simulators only. They cannot read which holder is in them, so name
+the frame, and they have no autofocus.
 
 `--record DIR` (any command, real scanners only) records every command sent to the scanner into
 `DIR` (`trace.jsonl` and `trace.bin`, as a bring-up bundle has them), headed by the command line,
@@ -93,7 +124,7 @@ The default output is plain text. The tab-separated and table outputs below are 
 ## JSON output
 
 `--json` is on `info`, `capabilities`, `scan`, `preview`, `convert`, `inspect`, `detect`, `dx`,
-`focus`, `check-focus`, `library list`, `library verify`, `stats` and `roll report`. It prints
+`focus`, `resolve`, `check-focus`, `library list`, `library verify`, `stats` and `roll report`. It prints
 one JSON document on stdout, pretty-printed, instead of the text (progress and notes still go to
 stderr, and the exit code is the same). The shape is the same everywhere:
 
@@ -131,8 +162,9 @@ above; empty without it).
 `dark_std_dev`, `frame`, `scanned` as `YYYY-MM-DDTHH:MM`, `application`, `scanner`), `settings`
 (one object each: `index`, `current`, `name`, `film`, `mode`, `gray_mix`, `gamma`, `highlight`,
 `shadow`, `saturation`, `engine`), `roll` and `frame` (the stored roll and frame, or null),
-`provenance` (lines, or null), `compare` (null without `--compare`; else `mean_difference` per
-channel and the percentages of samples in each difference band).
+`provenance` (lines, or null), `compare` (null without `--compare`; else `mean_difference`,
+`p99_difference` and `max_difference` per channel in 8-bit levels, the percentages of samples in
+each difference band, `mean_signed_difference` and `signed_difference_by_tone`).
 
 `detect`: `width_px`, `height_px`, `width_cm`, `height_cm`, `dpi`, `frame_name`, `film` (`slide` or
 `negative`), `nominal_mm`, `margin_mm`, `elapsed_ms`, `overlay`, and `frames`: one object per
@@ -152,6 +184,12 @@ frame numbers).
 `focus`: `width_px`, `height_px`, `columns`, `rows`, `tile_px`, `judged`, `elapsed_ms`, `map` (one
 string of digits per row, as in the text), `explained_across`, `explained_along`, and `warning`:
 null, or an object with `message` and `ratio`.
+
+`resolve`: `files`, one object each: `file`, `dpi` (the scan's), `finding` (`enough`, `beyond` or
+`unclear`), `useful_dpi` (null unless `enough`), `reason` (null unless `unclear`), `grain_dpi` (or
+null), `tiles`, `detailed`, `elapsed_ms` and `spectrum`: one object per band with `dpi`,
+`detail` (the detail's power over the grain's) and `grain` (the grain's power over its own at low
+frequencies).
 
 `library list`: `scans`, one object each: `id`, `title`, `roll_id`, `roll`, `frame`, `stock`, `film`,
 `engine`, `rating` (0 to 5), `width`, `height`, `dpi`, `path`, `missing`. With `--rolls`: `rolls`,
@@ -187,10 +225,12 @@ The app, `flexctl` and the Python package read the `FLEXDRUM_SIM_*` variables th
 |---|---|---|
 | `FLEXDRUM_SIM_IMAGE` | `scan --sim` | A 3F or TIFF file the simulator scans instead of its test chart. A warning and the chart are used if it cannot be read, and always from the Python package, which cannot read scan files. |
 | `FLEXDRUM_SIM_STRIP` | `scan --sim` | A synthetic strip in its own holder: `35mm`, `120` or `single`, then options: `positive`, `bw`, `bwpos`, `skew=DEGREES`, `blank=INDEX`, `pitch=CM`. Example: `35mm,positive,skew=1.5,blank=2`. `35mm-rebate` is four 35 mm frames in the 60x170 holder with the whole film width showing; add `dx=PART1-PART2` for a DX edge code and `dxframe=N` for the first picture's edge number (default 1). |
+| `FLEXDRUM_SIM_MODEL` | `scan --sim` | The simulated scanner, as `--sim-model`: `848` (the default), `photo`, `precision`, `precision2`, `precision3`, `progression`, `progression3`, or another model's name such as `x5`. |
+| `FLEXDRUM_SIM_COLD` | `scan --sim` | `1` starts an older scanner as after power-on, without its firmware. |
 | `FLEXDRUM_SIM_HOLDER` | `scan --sim` | The inserted holder by hex code, or `none`. |
 | `FLEXDRUM_SIM_FOCUS_TILT` | `scan --sim` | Film tilt: blur in mm at the right edge of the field, for example `0.3`. |
 | `FLEXDRUM_SIM_SPEED` | `scan --sim` | `instant` (the default in `flexctl`), `1` (realistic timing), `4x`, `16x`. |
-| `FLEXDRUM_CONFIG_DIR` | `library`, `roll`, `names`, `firmware`, `contact-sheet`, `stats`, `serve`, `export-info`, `update-export` | Use this folder instead of the app's config folder (`~/Library/Application Support/Flexdrum` on macOS). It holds `library.sqlite`, `stats.sqlite`, `stocks.toml` and the firmware. Point it at a temporary folder to keep scripts away from your real library. |
+| `FLEXDRUM_CONFIG_DIR` | `library`, `roll`, `names`, `firmware`, `contact-sheet`, `stats`, `serve`, `export-info`, `update-export` | Use this folder instead of the app's config folder (`~/Library/Application Support/Flexdrum` on macOS, `~/.config/Flexdrum` on Linux, `%APPDATA%\Flexdrum` on Windows). It holds `library.sqlite`, `stats.sqlite`, `stocks.toml` and the firmware. Point it at a temporary folder to keep scripts away from your real library. |
 | `FLEXDRUM_NO_APP_SETTINGS` | `scan`, `preview`, `convert`, `names` | `1` (or `true`, `yes`, `on`) does what `--no-app-settings` does; `0`, `false`, `no`, `off` or unset does not. |
 | `FLEXDRUM_INPUT_PROFILE` | exports, `contact-sheet` | The scanner's ICC input profile. Otherwise a FlexColor install is searched, then an approximate profile is used (a note says so). |
 
@@ -204,7 +244,12 @@ flexctl list [--sim]
 
 Lists SCSI devices the transport can see, one per line: id, vendor, product and revision, and
 peripheral type, tab separated. When none is attached it prints nothing on stdout and a note on
-stderr, and exits 0. `--sim` lists the simulated 848 (`sim`, its name and `simulated`) instead.
+stderr, and exits 0. When none is a Flextight, Linux first searches its parallel SCSI buses again, for
+a scanner that was turned on after the computer; so do the other commands that use a scanner. With
+the `.deb`, or after the setup in "Scanner access on Linux", the person at the computer needs no
+password for this. Otherwise `flexctl` asks for one when it
+runs in a terminal. A script needs one run as root first: `sudo`, the full path of `flexctl`, and `list`.
+`--sim` lists the simulated scanners (id, name and `simulated`) instead.
 
 ### capabilities
 
@@ -230,7 +275,7 @@ scanner   Imacon Flextight 848 (F848)
 firmware  R185
 serial    SIM0000848
 FPGAs     main 10 ccd 3
-optics    defaults (no usable factory data)
+optics    FlexColor's default positions
 ```
 
 `--firmware DIR` points at a folder with `OSCode.BIN`, `P3Main.bit` and `P3CCD.bit` and adds
@@ -250,17 +295,17 @@ written to scanner flash. The scanner needs this after every power-on. See
 ### frames
 
 ```sh
-flexctl frames
+flexctl frames [--model MODEL]
 ```
 
-Lists the 848's frames (holder apertures) with width, height and native resolution. Needs no
+Lists the frames (holder apertures) of the 848, or of `--model` (`photo`, `precision2`...), with width, height and native resolution. Needs no
 scanner. Names are matched case-insensitively; names with spaces or slashes need quoting, for
 example `--frame "35 mm Slide"`.
 
 ### plan
 
 ```sh
-flexctl plan [--frame NAME] [--dpi N] [--crop L,T,W,H] [--zoom]
+flexctl plan [--model MODEL] [--frame NAME] [--dpi N] [--crop L,T,W,H] [--zoom]
 ```
 
 Shows what a scan would do without scanning: optical resolution, binning, pixel size and file
@@ -354,16 +399,25 @@ and falls off on both sides.
 ### firmware
 
 ```sh
-flexctl firmware import SOURCE [--root DIR] [--check]
+flexctl firmware import SOURCE [--model MODEL]... [--root DIR] [--check]
 flexctl firmware show [--root DIR]
+flexctl firmware add-driver [--root DIR]
 ```
 
-`import` copies the 848 firmware out of a FlexColor download (Mac or Windows, a `.zip`, an
-`.exe`, an installed `FlexColor.app` or program folder) after checking it. `--check` finds and
-verifies the files and writes nothing. `show` prints the imported set and its folder, or where
+`import` copies the firmware of every scanner out of a FlexColor download (Mac or Windows, a
+`.zip`, an `.exe`, an installed `FlexColor.app` or program folder) after checking it. `--model`
+names a scanner whose files must be there (`848`, `x1`, `949`, `photo` and so on), or nothing is
+imported; repeat it for more than one. A stored set of a scanner that you do not name is replaced
+only by files from a known, current release, and the command says which sets it kept or did not find. Scanners that use the same files share one set. `--check` finds and
+verifies the files and writes nothing. `show` prints the imported sets and their folders, or where
 to download FlexColor when there is none. `--root` overrides the firmware folder
 (default: `Firmware` in the config folder). Both print status, source, and for each file its
 name, version, size and SHA-256. Neither needs a scanner. Flexdrum does not ship firmware.
+
+On 64-bit Windows for Intel and AMD processors, `import` also keeps Hasselblad's scanner driver when
+the source is the Windows FlexColor. `add-driver` gives it to Windows, so you do not need to install
+FlexColor. Windows asks for the permission of an administrator and checks the signature of the
+driver. The command does nothing when Windows has a driver for a Flextight already.
 
 ### bringup
 
@@ -372,7 +426,7 @@ flexctl bringup run [--sim] [--device ID] [--out DIR] [--holders A,B] [--preview
                     [--firmware DIR] [--ignore-firmware] [--extra-probes]
 flexctl bringup usage BUNDLE [--sim] [--device ID] [--label TEXT]
 flexctl bringup replay BUNDLE [--out DIR] [--previews]
-flexctl bringup fixture BUNDLE OUT
+flexctl bringup fixture BUNDLE OUT [--thin]
 flexctl bringup state-diff OLD.json NEW.json
 ```
 
@@ -393,7 +447,9 @@ since FlexColor would load the files first. A copy of the state backup is kept i
 first sample (to find the unit of the time counters). `replay` runs the session again against the
 bundle's recording, with the recorded answers, and exits 3 at the first command the driver now
 sends differently; `--previews` rebuilds each preview as a 3F. `fixture` copies a bundle with
-the serial number and board ids replaced and checks the copy still replays. `state-diff` prints
+the serial number and board ids replaced and checks the copy still replays; `--thin` also makes
+it small, with every command kept but the first image lines of each preview and scan repeated in
+place of the rest. `state-diff` prints
 what changed between two state backups (exit 3 when something did).
 
 The session plan for the first hardware run is
@@ -402,7 +458,7 @@ The session plan for the first hardware run is
 ### serve
 
 ```sh
-flexctl serve [--sim] [--lan] [--pair] [--port N] [--secret-file FILE] [--new-secret] [--name NAME] [--no-remote-update] [--no-remote-firmware]
+flexctl serve [--sim] [--lan] [--pair] [--port N] [--secret-file FILE] [--new-secret] [--name NAME] [--no-remote-update] [--no-remote-firmware] [--hold-hours H] [--hold-memory MIB] [--hold-clients N]
 ```
 
 Runs a scanner host: the scanner attached to this machine (or the simulator with `--sim`) for a
@@ -414,9 +470,21 @@ secret: a random one is created on the first run, kept in `host-secret` in the c
 `--secret-file`), and printed at start; `--new-secret` replaces it. `--pair` also shows a short
 code to type in the app's Settings, so the app receives the secret without copying it; pairing ends when an app
 pairs, after a few wrong codes, or after five minutes. The link is encrypted. Scans are written on the app's machine, never
-on the host. If the network drops mid-scan, the host finishes that scan and keeps it (in a temp
-file when large) for up to 12 hours, until the app reconnects and collects it. Runs until
-stopped. See `docs/roadmap/network-scanning.md`.
+on the host. If the network drops mid-scan, the host finishes that scan and keeps it until the app
+reconnects and collects it: for `--hold-hours` (default 12), in memory up to `--hold-memory` MiB
+(default 256) and in files past that, for up to `--hold-clients` apps at once (default 4; one
+more replaces the one kept longest). Meanwhile the app keeps the rows it received, so it can
+save them as a partial scan if the host never comes back. Runs until stopped. See `docs/roadmap/network-scanning.md`.
+
+To reach the host from another network, use a VPN such as Tailscale or WireGuard. `--lan` is
+needed there too: without it, the host does not listen on the VPN's address. mDNS usually does not
+cross a VPN, so type the host's VPN address in the app. We don't recommend forwarding the port on
+a router instead: the link is encrypted and needs the secret, but many scanner hosts are old
+machines that no longer get security updates. See
+[Scan from outside your network](help/network-host.md#scan-from-outside-your-network).
+
+The host looks for the scanner each time an app connects. It never asks for a password and never
+takes one from the app: on Linux, set up access once (Scanner access on Linux, above).
 
 The app and the host only need the same major protocol version, not the same release. When they
 differ, the app says which one to update and how. For a standalone `flexctl` (the install script
@@ -463,7 +531,8 @@ flexctl inspect INPUT [--compare DIR] [--json]
 Prints what a 3F contains: size and dpi, source device and scan time, each stored setting (the
 current one is marked `*`) with film, levels and engine, Flexdrum metadata, the roll and frame,
 and provenance. Lines start with a keyword (`image`, `source`, `roll`, `provenance`), so `awk`
-can pick them out.
+can pick them out. The command leaves the full-size pixels on disk, even with `--compare`.
+A successful inspection does not check the full-size image for damage.
 
 `--compare DIR` also compares the classic engine with FlexColor's own corrected preview stored
 in the file, prints the mean difference per channel and a histogram of differences, and writes
@@ -587,6 +656,30 @@ the map and the warning as fields (`warning` is null when uniform). With no `INP
 measures the simulator's chart, and `--sim-tilt MM` previews a tilted film. `--tile` sets the tile
 side in pixels (default 64; use less for small images).
 
+### resolve
+
+```sh
+flexctl resolve INPUT... [--spectrum] [--json]
+```
+
+Finds the lowest dpi that still holds the detail of a scan: past it, more pixels only show more
+grain. Give it a sharp scan at a high dpi with some fine detail and a plain area (sky, a wall)
+about as light as the detail, which shows the grain alone. If the scan has a crop, only the crop
+counts. It compares the spectrum of the detailed parts with that of plain parts whose grain is as
+strong, and finds where they meet:
+
+```
+all detail: 3200 dpi (scanned at 8000 dpi)
+grain: half its strength at 5210 dpi
+412 of 840 tiles have detail to judge, 950 ms
+```
+
+`all detail: 8000 dpi or more` means that the detail goes on to the limit of the scan, and
+`unclear` says why there is no answer. The answer is a guide, not a physical limit: grain hides
+faint detail, and camera shake, a soft lens or a scan out of focus end the detail early.
+`--spectrum` prints the detail over the grain for each band of frequencies, given as the dpi that
+just holds it. The exit code is 0 either way.
+
 ### negative
 
 ```sh
@@ -661,7 +754,7 @@ state skipped`. A file with no record exits 1 with `not a Flexdrum export`.
 ### update-export
 
 ```sh
-flexctl update-export FILE [--library DB] [--source SCAN.fff] [--setting library|export] [--force]
+flexctl update-export FILE [--library DB] [--source SCAN.fff [--any-source]] [--setting library|export] [--force]
 ```
 
 Re-renders an export in place from its source scan, with the same format, size and color
@@ -673,6 +766,7 @@ the command line side of "Edit in Flexdrum" from Lightroom or Capture One.
 | `--setting library` | Render the scan's current setting in the library, its latest edits (default). |
 | `--setting export` | Render the setting stored in the export, the same picture again. |
 | `--source FILE` | The source 3F, when neither the library nor the recorded path finds it (a moved archive). |
+| `--any-source` | Use the `--source` file, or the file at the recorded path, even when it is not the scan that the export was made from. |
 | `--force` | Rewrite the file even when its image data was edited in another program, the library has no record of writing it, or there is no library to check against. |
 
 ```
@@ -681,7 +775,12 @@ updated web.jpg (976 x 1200 px) from /Users/me/scans/neg.fff
 ```
 
 When the source cannot be found it exits 1 and suggests connecting the drive, `library relink`
-or `--source`.
+or `--source`. When `--source` names a different scan, it exits 1 and leaves the export as it is;
+`--any-source` uses the file anyway. The command compares the scan data, so a scan that you saved
+again with new settings is still the same scan. If you saved it in the other flavor, the command
+cannot compare it and also stops. It also stops when another scan was saved over the
+source file. Exports from Flexdrum 0.1.2 and earlier do not record the scan data: for them, the command
+compares the full file, or the record in the library.
 
 ## Rolls and names
 
@@ -803,6 +902,7 @@ The library is a database of your scans (`library.sqlite` in the config folder).
 | `library history SCAN` | Shows a scan's edit history and snapshots (by id from `list`). |
 | `library verify` | Re-hashes files and reports ones that changed without Flexdrum writing them. Reads only. |
 | `library accept SCAN` | Accepts a file as it is now after a reported change. |
+| `library restore SCAN` | Replaces a damaged or changed file with its verified backup copy. |
 | `library backups` | Manages backup folders and counts verified copies. |
 
 **library list** prints one scan per line, tab separated: id, title (`ROLL #FRAME`), stock, film,
@@ -817,6 +917,7 @@ stars (`*` per star), path. A missing file gets a seventh field, `MISSING`. The 
 | `--rating N` | At least this many stars. |
 | `--from DATE`, `--to DATE` | Shot (or scanned) in `YYYY-MM-DD` range. |
 | `--missing` | Only scans whose file is missing (checks every file first). |
+| `--problems` | Only scans whose file the last check found missing, damaged or changed. |
 | `--rolls` | Print rolls instead: id, label, scan count. |
 | `--json` | Print `scans` (or `rolls`) as JSON (see [JSON output](#json-output)). |
 
@@ -831,6 +932,13 @@ a problem. Use `library accept SCAN` after you have looked at a reported file an
 **library backups**: `--add DIR` registers a folder of copies, `--remove DIR` forgets one,
 `--no-scan` only shows counts without hashing. It then reports how many scans have no verified
 backup copy, one, or more.
+
+**library restore** works on a file that `library verify` reported as possibly damaged or changed,
+when a backup folder has a copy with the recorded content. It writes the copy to a temporary file
+beside the scan, compares its hash with the library's record as it reads the copy and again from
+the written file, and only then puts it in place. The old file is never deleted: it stays in the
+same folder with `.before-restore` after its name. On any error the scan's file stays as it was.
+Close the scan in the app first. Missing files are for `library relink`.
 
 ### contact-sheet
 
@@ -907,7 +1015,8 @@ Portra 400	3	2	1 min 55 s	240
 ## Installing and updating
 
 The app installs `flexctl` too (inside `Flexdrum.app`, with the Windows installer, and in the
-Linux `.deb`). For a machine that needs only the command line, such as a High Sierra iMac hosting
+Linux `.deb`). **Settings > Application > flexctl** tells you if a terminal finds it and if its version
+is the same as the app's, and shows the command that installs or updates it. For a machine that needs only the command line, such as a High Sierra iMac hosting
 a scanner with `serve`, install it alone:
 
 ```sh
@@ -953,6 +1062,14 @@ flexctl self-update --from https://mirror.example/flexctl-0.2.0-macos.zip
   download the zip on another computer from the releases page and use `--from`.
 - When the folder is not writable, run it with `sudo` (or from an administrator prompt).
 
+### licenses
+
+Prints the licenses of the projects that `flexctl` and the app use (`THIRD-PARTY-LICENSES.txt`).
+
+```sh
+flexctl licenses | less
+```
+
 ## Output options for scan and convert
 
 These options belong to `scan` and `convert`, and to `preview`. Every export is written from the
@@ -966,7 +1083,8 @@ same corrected image, and each one is optional.
 | `--engine` | `classic` | `classic` (FlexColor 4.8's pipeline), `flat` (density-based, low contrast, unclipped), `print` (density-based with a print-like curve). On positives, `flat` and `print` use the slide engine. |
 | `--gray-mix` | `luminance` | How Flat and Print make gray for B&W film: `luminance`, `red`, `green`, `blue`. |
 | `--restore-fade AMOUNT` | | Restore faded dyes on a color slide (positive film on the Print or Flat engine): how much of the fitted restoration applies, 0 to 1. Other scans get a note and no change. |
-| `--preset FILE` | | Start from a FlexColor preset `.xml` instead of the defaults. |
+| `--dark-detail AMOUNT` | | Recover the dense shadows of a slide (positive film on the Print engine): how far to lift the detail between the scan's noise and the normal shadows, 0 to 1. Other scans get a note and no change. |
+| `--preset FILE\|SETUP` | | Start from a FlexColor preset `.xml` instead of the defaults, or from a setup by its name: one of Flexdrum's own (`Vivid`) or one from the app, also with its folder (`"Film Specific/KODAK/Gold 100"`). A setup gives its film type when `--film` does not. The engine is always `--engine`, and the levels are fitted to the scan. |
 
 **The 3F file**
 
@@ -993,7 +1111,7 @@ settings" below for the list.
 | `--long-edge PX` | app | Longest side of `--export`; never enlarges. Replaces the app's size setting (pixels or percent). |
 | `--ppi N` | app, else the scan's | Pixels per inch written in `--export` (a print size). Without it, the app's print size, else the scan's resolution scaled with any resize. |
 | `--output-sharpening` | app (`off`) | `off`, `low`, `standard`, `high`, applied after resizing. |
-| `--flat` | off | Make `--export` a flat positive for grading elsewhere: negatives through the Flat engine with their ranges widened until nothing clips, no curves or sharpening, in ProPhoto RGB (positives as developed). Use a 16-bit TIFF. |
+| `--flat` | off | Make `--export` a flat positive for grading elsewhere: the Flat engine with its ranges widened until nothing clips (on color negatives, nothing of the film: the holder and open light can), no curves or sharpening, in ProPhoto RGB. A setting on the classic engine is fitted for Flat first. Use a 16-bit TIFF. |
 | `--link`, `--no-link` | app | Link `--export` to its source scan for [round-trip editing](#round-trip-editing), or not. |
 | `--byline`, `--copyright` | app | Written into exports whose roll has none. |
 | `--keywords` | app | Added to every export, comma separated. |
@@ -1048,13 +1166,15 @@ and `convert` then:
 
 - use the defaults in the tables above, not `settings.json`;
 - never link an export to its scan (`--link` is an error) and never open or create the library;
+- find only Flexdrum's own setups with `--preset`;
 - name files only with the built-in presets, and refuse a template that uses the naming counters
   (`{seq}` and the like), which live in the config folder.
 
 `names` lists and previews with the built-in presets only and no counters. Every other command ignores the flag.
-Nothing in the config folder is read or written by these commands then. (The scanner's input
-profile still comes from `--input-profile`, `FLEXDRUM_INPUT_PROFILE` or a FlexColor install, as
-before; `scan` never records usage statistics.)
+Except LUTs, nothing in the config folder is read or written by these commands then: a picture that
+has a LUT from the app's **LUT** section needs it there, or the export stops with an error. (The
+scanner's input profile still comes from `--input-profile`, `FLEXDRUM_INPUT_PROFILE` or a FlexColor
+install, as before; `scan` never records usage statistics.)
 
 **File names**
 

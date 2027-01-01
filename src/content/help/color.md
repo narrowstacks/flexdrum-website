@@ -1,13 +1,13 @@
 ---
 title: Color and color management
-description: Selective color in the Develop tab, and how Flexdrum shows and exports color.
+description: Selective color in Edit, and how Flexdrum shows and exports color.
 section: film
 order: 20
 elements: section-color
 ---
 ## Selective color
 
-The **Color** section of the **Develop** tab is the FlexColor selective color correction.
+The **Color** tool in **Edit** is the FlexColor selective color correction.
 
 1. Select a hue. To find the hue of a color in the picture, use the picker.
 2. Add or remove each color in that hue.
@@ -22,6 +22,6 @@ When color management is off, the viewer shows the developed values with no conv
 
 ## How Flexdrum exports color
 
-Flexdrum converts each export to the color space in **Settings > Color > Color space**, and attaches the profile to the file. The FlexColor engine starts from the scanner profile. Print and Flat start from sRGB.
+Flexdrum converts each export to the color space in **Settings > Color > Color space**, and attaches the profile to the file. The FlexColor conversion and all slides start from the scanner profile. Negatives on Print and Flat start from sRGB.
 
 For all the color settings, see [Settings: Color](help:settings-color).

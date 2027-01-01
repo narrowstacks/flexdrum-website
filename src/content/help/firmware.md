@@ -14,9 +14,23 @@ Flexdrum never writes to the flash memory of the scanner.
 1. Download FlexColor from Hasselblad. The Mac download and the Windows download both work, on all computers.
 2. In Flexdrum, go to **Settings > Connect** and find **Firmware**. The Welcome Guide shows the same step.
 3. Click **Import the download**.
-4. Select the downloaded .zip file. You can also select the installer (.exe or .mpkg), an installed FlexColor.app or a FlexColor folder.
+4. Select the downloaded .zip file. You can also select the installer (.exe or .mpkg), one firmware file, an installed FlexColor.app or a FlexColor folder. On Windows and Linux, click **Select folder** to select a folder.
 
-Flexdrum copies only the firmware files, checks each file and keeps a copy on this computer. You do this one time.
+Flexdrum copies only the firmware files, checks each file and keeps a copy on this computer. You do this one time. To do it again, click **Import Again** at the same place. When the import is complete, Flexdrum goes back to Settings.
+
+On Windows, select the FlexColor download for Windows. It also has the scanner driver, and Flexdrum keeps a copy of that. See [connect a FireWire scanner](help:connect-firewire).
+
+## Files for each scanner
+
+One FlexColor download has the files for all scanners, and Flexdrum imports all of them at the same time. If you use another scanner later, its firmware is already there. The import stops if the files for a scanner that you selected in **Settings > Connect** are missing. If you imported the firmware with an earlier version, Flexdrum can have the files for only some scanners. It tells you if you must import again.
+
+- Flextight 343, 646, 848, 2848 and X1: `OSCode.BIN`, `P3Main.bit` and `P3CCD.bit`
+- Flextight 949, RF and X5: `OSCode.BIN`, `949Main.bit` and `949CCD.bit`
+- Flextight Photo: `microcod.dtp`
+- Flextight Precision, Precision II and Precision III: `MICROCOD.3XX`
+- Flextight Progression and Progression III: `Microcod.a3`
+
+The Photo, Precision and Progression keep no firmware when they are off. Flexdrum sends the file to the memory of the scanner after each start.
 
 ## Network scanners
 
@@ -24,6 +38,6 @@ A scanner host also needs the firmware. If the host has no firmware, Flexdrum ca
 
 ## On the command line
 
-`flexctl firmware import <download>` does the same import. `flexctl firmware show` shows the imported files.
+`flexctl firmware import <download>` does the same import. To make sure that the files for your scanner are there, add its name, for example `--model photo`. `flexctl firmware show` shows the imported files.
 
 The simulator works without firmware.
